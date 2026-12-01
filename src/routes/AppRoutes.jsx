@@ -1,39 +1,46 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { Toaster } from 'react-hot-toast';
 
-// Import your pages
+// Pages
 import LoginPage from '../pages/Login';
-import DashboardPage from '../pages/Dashboard';
+import DashboardPage from '../pages/Dashboard'; // Assuming this is your dashboard layout
 
-// A wrapper to protect private routes
-const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated } = useSelector((state) => state.auth);
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-  return children;
-};
+// Protection
+import ProtectedRoute from './ProtectedRoute';
 
 const AppRoutes = () => {
   return (
-    <Routes>
-      {/* Public Route */}
-      <Route path="/login" element={<LoginPage />} />
-
-      {/* Protected Routes */}
-      <Route 
-        path="/" 
-        element={
-          <ProtectedRoute>
-            <DashboardPage />
-          </ProtectedRoute>
-        } 
+    <>
+      {/* Global Toaster for notifications */}
+      <Toaster 
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: '#333',
+            color: '#fff',
+            borderRadius: '8px',
+          },
+        }}
       />
-      
-      {/* Catch all - redirect to dashboard or login */}
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/login" element={<LoginPage />} />
+
+        {/* Protected Routes */}
+        <Route element={<ProtectedRoute />}>
+          {/* Main Dashboard Layout */}
+          <Route path="/" element={<DashboardPage />} />
+          
+          {/* Add other protected pages here inside the dashboard layout */}
+          {/* <Route path="/payments" element={<PaymentsPage />} /> */}
+        </Route>
+
+        {/* Catch-all: Redirect unknown URLs to the dashboard (or login if not authed) */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 };
 

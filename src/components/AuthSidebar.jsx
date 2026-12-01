@@ -2,19 +2,14 @@ import React from 'react';
 
 const AuthSidebar = () => {
   return (
-    <div className="hidden lg:flex flex-col justify-between w-1/2 bg-[#0a4bcc] text-white p-12 lg:p-20">
+    <div className="hidden lg:flex flex-col justify-between w-1/2  text-white p-12 lg:p-20" style={{
+        background: "radial-gradient(circle at 85% 15%, #1e69e6 0, transparent 33%), linear-gradient(145deg, #071b48, #0b4fc7 62%, #1765dd)"
+      }}>
       
       {/* Top Logo Area */}
       <div>
         <div className="flex items-center gap-2 mb-24">
-          <div className="bg-white rounded-full p-1.5 flex items-center justify-center">
-            {/* Simple SVG placeholder for the logo icon */}
-            <svg className="w-6 h-6 text-[#0a4bcc]" fill="currentColor" viewBox="0 0 24 24">
-               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-            </svg>
-          </div>
-          <span className="text-2xl font-bold tracking-tight">Prospeva</span>
-          <span className="text-[10px] font-bold uppercase tracking-widest border border-white/30 rounded-full px-2 py-0.5 ml-2">Business</span>
+         <img src="/logo.png" alt="prospevalogo" className="w-auto h-12"/>
         </div>
 
         {/* Main Text */}

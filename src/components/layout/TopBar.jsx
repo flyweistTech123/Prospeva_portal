@@ -72,7 +72,9 @@ const TopBar = ({ toggleMobileMenu }) => {
   ];
 
   return (
-    <header 
+   
+    <>
+     <header 
       ref={topBarRef} 
       className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 relative z-50"
     >
@@ -230,6 +232,11 @@ const TopBar = ({ toggleMobileMenu }) => {
 
       </div>
     </header>
+     <div className="bg-[#fefce8]  text-[#854d0e] px-4 py-3 rounded-t-lg flex justify-between items-center text-sm font-medium">
+      <span className="flex items-center gap-2">📋 Demo environment Shared backend not connected...</span>
+      <span className="text-xs font-mono opacity-70">Stop & Shop - Merchant - MRC-LBR-2081</span>
+    </div>
+    </>
   );
 };
 

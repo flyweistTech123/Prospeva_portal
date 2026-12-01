@@ -29,7 +29,7 @@ const LoginForm = () => {
       }));
 
       toast.success('Welcome back to Prospeva!'); 
-      navigate('/');
+      navigate('/overview');
 
     } catch (err) {
       console.error(err);

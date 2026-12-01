@@ -1,9 +1,31 @@
 import React from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate, NavLink } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { logout } from '../../features/auth/authSlice';
 
 const Sidebar = ({ isOpen, setIsOpen }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    dispatch(logout());
+    toast.success('Logged out successfully');
+    navigate('/login');
+  };
+
+  const navItems = [
+    { name: 'Overview', path: '/overview', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+    { name: 'Financial operations', path: '/financial', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2' },
+    { name: 'Payments & billing', path: '/payments', icon: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4' },
+    { name: 'PayLink & QR', path: '/paylink', icon: 'M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z' },
+    { name: 'Approvals', path: '/approvals', badge: '0', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z' },
+    { name: 'People & accounts', path: '/people', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
+  ];
+
   return (
     <>
-      {/* MOBILE OVERLAY (Dark backdrop when menu is open) */}
+      {/* MOBILE OVERLAY */}
       {isOpen && (
         <div 
           className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity"
@@ -12,30 +34,41 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       )}
 
       {/* SIDEBAR CONTAINER */}
-      <div className={`
-        fixed inset-y-0 left-0 z-50 w-64 bg-[#0f2f6a] text-white flex flex-col h-full 
-        transform transition-transform duration-300 ease-in-out shadow-2xl
-        ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-        md:relative md:translate-x-0 md:shadow-none
-      `}>
+      <div 
+        className={`
+          fixed inset-y-0 left-0 z-50 w-64 text-white flex flex-col h-full 
+          transform transition-transform duration-300 ease-in-out shadow-2xl
+          ${isOpen ? 'translate-x-0' : '-translate-x-full'}
+          md:relative md:translate-x-0 md:shadow-none
+        `}
+        style={{
+          background: "radial-gradient(circle at 85% 15%, #2d5baa 0, transparent 33%), linear-gradient(145deg, #1940a1, #19448d 62%, #24477a)"
+        }}
+      >
         
         {/* Mobile Close Button */}
         <button 
           onClick={() => setIsOpen(false)}
-          className="absolute top-5 right-4 p-2 text-white/50 hover:text-white md:hidden"
+          className="absolute top-5 right-4 p-2 text-white/50 hover:text-white md:hidden z-50"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
 
-        {/* Logo area */}
-        <div className="p-6 flex items-center ">
-           <img src="/logo.png" alt="prospevalogo" className=""/>
+        {/* 👇 EXACT LOGO AREA FIX 👇 */}
+        <div className="px-5 py-6 flex items-center justify-between">
+          {/* Left side: Rounded Blue Box with Icon & Text */}
+           <img src="/logo.png" alt="prospevalogo" className="w-auto h-12"/>
+
+          {/* Right side: Business Badge */}
+          <span className="text-[9px] font-bold border border-white/30 text-white/90 px-2 py-1 rounded-full uppercase tracking-widest">
+            Business
+          </span>
         </div>
 
         {/* Active Workspace Card */}
-        <div className="mx-4 p-4 bg-[#1a3f7f] rounded-xl border border-white/10 shadow-inner">
+        <div className="mx-4 p-4 rounded-xl border border-white/10 shadow-inner mt-2 bg-white/5 backdrop-blur-sm">
           <p className="text-[10px] text-white/60 uppercase tracking-wider mb-2 font-semibold">Active workspace</p>
           <div className="flex items-center gap-3">
             <div className="bg-white/10 p-1.5 rounded-lg">
@@ -55,41 +88,30 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
 
         {/* Navigation Menu */}
         <nav className="flex-1 mt-6 px-3 space-y-1 overflow-y-auto custom-scrollbar">
-          {/* Active Item */}
-          <a href="#" className="flex items-center gap-3 px-4 py-2.5 bg-[#1a3f7f] text-white rounded-lg font-medium text-sm transition-colors">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
-            Overview
-          </a>
-          
-          {/* Inactive Items */}
-          <a href="#" className="flex items-center gap-3 px-4 py-2.5 text-white/70 hover:bg-white/5 hover:text-white rounded-lg font-medium text-sm transition-colors">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
-            Financial operations
-          </a>
-          
-          <a href="#" className="flex items-center gap-3 px-4 py-2.5 text-white/70 hover:bg-white/5 hover:text-white rounded-lg font-medium text-sm transition-colors">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
-            Payments & billing
-          </a>
-          
-          <a href="#" className="flex items-center gap-3 px-4 py-2.5 text-white/70 hover:bg-white/5 hover:text-white rounded-lg font-medium text-sm transition-colors">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg>
-            PayLink & QR
-          </a>
-          
-          <a href="#" className="flex items-center gap-3 px-4 py-2.5 text-white/70 hover:bg-white/5 hover:text-white rounded-lg font-medium text-sm transition-colors group">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
-            Approvals
-            <span className="ml-auto bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full group-hover:bg-red-600 transition-colors">0</span>
-          </a>
-          
-          <a href="#" className="flex items-center gap-3 px-4 py-2.5 text-white/70 hover:bg-white/5 hover:text-white rounded-lg font-medium text-sm transition-colors">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
-            People & accounts
-          </a>
+          {navItems.map((item) => (
+            <NavLink 
+              key={item.name}
+              to={item.path}
+              className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-lg font-medium text-sm transition-colors ${
+                isActive 
+                  ? 'bg-white/10 text-white border-l-4 border-green-500' // 👈 Exact active border
+                  : 'text-white/70 hover:bg-white/5 hover:text-white border-l-4 border-transparent'
+              }`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={item.icon} />
+              </svg>
+              {item.name}
+              {item.badge && (
+                <span className="ml-auto bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full group-hover:bg-red-600 transition-colors">
+                  {item.badge}
+                </span>
+              )}
+            </NavLink>
+          ))}
           
           {/* AI Section */}
-          <div className="pt-4 mt-4 border-t border-white/10">
+          <div className="pt-4 mt-4 border-t border-white/10 pb-4">
             <a href="#" className="flex items-center gap-3 px-4 py-2.5 bg-gradient-to-r from-[#5c35d9] to-[#7c3aed] text-white rounded-lg font-medium text-sm shadow-lg shadow-[#5c35d9]/20 hover:opacity-90 transition-opacity">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
               ProspevaAI
@@ -98,9 +120,19 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
         </nav>
 
         {/* Bottom Section */}
-        <div className="p-4 mt-auto border-t border-white/10 bg-[#0c2657]">
-          <p className="text-[10px] text-white/50 uppercase tracking-wider mb-2 font-semibold">Prospeva Demo</p>
-          <p className="text-xs text-white/40">Saved requests · Local review history</p>
+        <div className="p-4 mt-auto border-t border-white/10 bg-black/20">
+          <p className="text-[10px] text-white/50 uppercase tracking-wider mb-1 font-semibold">Prospeva Demo</p>
+          <p className="text-xs text-white/40 mb-4">Saved requests · Local review history</p>
+          
+          <button 
+            onClick={handleLogout}
+            className="flex items-center justify-center gap-2 w-full px-4 py-2 bg-white/5 hover:bg-red-500/10 text-white/70 hover:text-red-400 border border-white/10 hover:border-red-500/30 rounded-lg text-sm font-medium transition-all duration-200"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            Sign out
+          </button>
         </div>
       </div>
     </>

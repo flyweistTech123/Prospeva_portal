@@ -4,41 +4,41 @@ import { Toaster } from 'react-hot-toast';
 
 // Pages
 import LoginPage from '../pages/Login';
-import DashboardPage from '../pages/Dashboard'; // Assuming this is your dashboard layout
+import DashboardPage from '../pages/Dashboard'; // This is your layout file with Sidebar & TopBar
 
 // Protection
 import ProtectedRoute from './ProtectedRoute';
+import DashboardView from '../features/dashboard/DashboardView';
 
 const AppRoutes = () => {
   return (
     <>
-      {/* Global Toaster for notifications */}
-      <Toaster 
-        position="top-right"
-        toastOptions={{
-          style: {
-            background: '#333',
-            color: '#fff',
-            borderRadius: '8px',
-          },
-        }}
-      />
+      <Toaster position="top-right" />
 
       <Routes>
         {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
 
-        {/* Protected Routes */}
+        {/* Protected Routes (Requires Login) */}
         <Route element={<ProtectedRoute />}>
-          {/* Main Dashboard Layout */}
-          <Route path="/" element={<DashboardPage />} />
           
-          {/* Add other protected pages here inside the dashboard layout */}
-          {/* <Route path="/payments" element={<PaymentsPage />} /> */}
+          {/* The layout wrapper (Sidebar + TopBar) */}
+          <Route path="/" element={<DashboardPage />}>
+            
+            {/* 👇 When user hits "/", redirect them to "/overview" */}
+            <Route index element={<Navigate to="/overview" replace />} />
+            
+            {/* 👇 The actual Overview page loads here */}
+            <Route path="overview" element={<DashboardView/>} />
+            
+            {/* Add other pages here later */}
+            {/* <Route path="payments" element={<PaymentsView />} /> */}
+          </Route>
+          
         </Route>
 
-        {/* Catch-all: Redirect unknown URLs to the dashboard (or login if not authed) */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* Catch-all: Redirect unknown URLs to the default dashboard */}
+        <Route path="*" element={<Navigate to="/overview" replace />} />
       </Routes>
     </>
   );

@@ -2,10 +2,7 @@ import React from 'react';
 
 const MerchantBanner = () => (
   <div className="mb-8 sm:hidden md:block lg:block">
-    <div className="bg-[#fefce8] border border-[#fef08a] text-[#854d0e] px-4 py-3 rounded-t-lg flex justify-between items-center text-sm font-medium">
-      <span className="flex items-center gap-2">📋 Demo environment Shared backend not connected...</span>
-      <span className="text-xs font-mono opacity-70">Stop & Shop - Merchant - MRC-LBR-2081</span>
-    </div>
+   
     <div className="bg-white border border-t-0 border-slate-200 rounded-b-lg p-6 flex justify-between items-center shadow-sm">
       <div className="flex items-center gap-4">
         <div className="p-3 bg-blue-50 text-[#0a4bcc] rounded-lg">

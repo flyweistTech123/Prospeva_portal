@@ -14,13 +14,15 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     navigate('/login');
   };
 
+  // Updated paths to match your new routes
   const navItems = [
     { name: 'Overview', path: '/overview', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
-    { name: 'Financial operations', path: '/financial', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2' },
-    { name: 'Payments & billing', path: '/payments', icon: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4' },
+    { name: 'Financial operations', path: '/financial-operations', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2' },
+    { name: 'Payments & billing', path: '/payments-billing', icon: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4' },
     { name: 'PayLink & QR', path: '/paylink', icon: 'M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z' },
     { name: 'Approvals', path: '/approvals', badge: '0', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z' },
     { name: 'People & accounts', path: '/people', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
+    { name: 'Connections', path: '/connections', icon: 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1' },
   ];
 
   return (
@@ -42,7 +44,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           md:relative md:translate-x-0 md:shadow-none
         `}
         style={{
-          background: "radial-gradient(circle at 85% 15%, #2d5baa 0, transparent 33%), linear-gradient(145deg, #1940a1, #19448d 62%, #24477a)"
+          background: "radial-gradient(circle at 85% 15%, #114cb3 0, transparent 33%), linear-gradient(145deg, #071b48, #264780 62%, #1765dd)"
         }}
       >
         
@@ -56,12 +58,10 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           </svg>
         </button>
 
-        {/* 👇 EXACT LOGO AREA FIX 👇 */}
+        {/* Logo area */}
         <div className="px-5 py-6 flex items-center justify-between">
-          {/* Left side: Rounded Blue Box with Icon & Text */}
            <img src="/logo.png" alt="prospevalogo" className="w-auto h-12"/>
 
-          {/* Right side: Business Badge */}
           <span className="text-[9px] font-bold border border-white/30 text-white/90 px-2 py-1 rounded-full uppercase tracking-widest">
             Business
           </span>
@@ -94,7 +94,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
               to={item.path}
               className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-lg font-medium text-sm transition-colors ${
                 isActive 
-                  ? 'bg-white/10 text-white border-l-4 border-green-500' // 👈 Exact active border
+                  ? 'bg-white/10 text-white border-l-4 border-green-500' 
                   : 'text-white/70 hover:bg-white/5 hover:text-white border-l-4 border-transparent'
               }`}
             >

@@ -1,26 +1,36 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom'; // 👈 Added useLocation
 import toast from 'react-hot-toast';
 import { logout, switchWorkspace } from '../../features/auth/authSlice';
 
 const TopBar = ({ toggleMobileMenu }) => {
-  // --- REDUX STATE & HOOKS ---
   const { user, activeWorkspace } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation(); // 👈 Get current route
 
-  // --- USER DATA FALLBACKS ---
+  // --- DYNAMIC PAGE TITLE LOGIC ---
+  const getPageTitle = () => {
+    const path = location.pathname;
+    if (path === '/' || path === '/overview') return 'Overview';
+    if (path === '/financial-operations') return 'Financial operations';
+    if (path === '/payments-billing') return 'Payments & billing';
+    if (path === '/connections') return 'Connections';
+    if (path === '/paylink') return 'PayLink & QR';
+    if (path === '/approvals') return 'Approvals';
+    if (path === '/people') return 'People & accounts';
+    return 'Overview'; // Default fallback
+  };
+
   const userName = user?.name || 'Kelvin Fallah';
   const userEmail = user?.email || 'kelvin@prospeva.com';
   const currentRole = activeWorkspace || 'Merchant';
   const initials = userName.split(' ').map((n) => n[0]).join('').toUpperCase().substring(0, 2);
 
-  // --- DROPDOWN STATE ---
   const [activeDropdown, setActiveDropdown] = useState(null); 
   const topBarRef = useRef(null);
 
-  // Close dropdowns when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
       if (topBarRef.current && !topBarRef.current.contains(event.target)) {
@@ -35,7 +45,6 @@ const TopBar = ({ toggleMobileMenu }) => {
     setActiveDropdown(activeDropdown === name ? null : name);
   };
 
-  // --- ACTIONS ---
   const handleLogout = () => {
     dispatch(logout());
     toast.success('Logged out successfully');
@@ -44,16 +53,13 @@ const TopBar = ({ toggleMobileMenu }) => {
   };
 
   const handleWorkspaceChange = (workspaceString) => {
-    // Extract role from string like "Unity Bank - Lender" -> "Lender"
     const parts = workspaceString.split('-');
     const role = parts.length > 1 ? parts[1].trim() : workspaceString;
-    
     dispatch(switchWorkspace(role));
     toast.success(`Switched to ${role} workspace`);
     setActiveDropdown(null);
   };
 
-  // --- DUMMY DATA (Replace with API data later) ---
   const workspaces = [
     'Stop & Shop - Merchant',
     'Unity Bank - Lender',
@@ -72,15 +78,12 @@ const TopBar = ({ toggleMobileMenu }) => {
   ];
 
   return (
-   
-    <>
-     <header 
+    <header 
       ref={topBarRef} 
       className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 relative z-50"
     >
-      {/* ================= LEFT SIDE ================= */}
+      {/* LEFT SIDE: Mobile Menu & Dynamic Title */}
       <div className="flex items-center gap-3 md:gap-4">
-        {/* Mobile Hamburger Menu */}
         <button 
           onClick={toggleMobileMenu}
           className="p-2 -ml-2 text-slate-600 hover:bg-slate-100 rounded-lg md:hidden transition-colors"
@@ -94,13 +97,14 @@ const TopBar = ({ toggleMobileMenu }) => {
           <p className="text-[10px] md:text-xs font-bold text-green-600 uppercase tracking-widest mb-0.5 md:mb-1">
             Good morning
           </p>
+          {/* 👇 DYNAMIC TITLE HERE 👇 */}
           <h1 className="text-xl md:text-3xl font-normal text-slate-800">
-            {currentRole} Overview
+            {getPageTitle()}
           </h1>
         </div>
       </div>
 
-      {/* ================= RIGHT SIDE ================= */}
+      {/* RIGHT SIDE: Actions (Unchanged) */}
       <div className="flex items-center gap-2 md:gap-3">
         
         {/* Prototype Mode Badge */}
@@ -109,7 +113,7 @@ const TopBar = ({ toggleMobileMenu }) => {
           Prototype mode
         </div>
 
-        {/* 1. WORKSPACE DROPDOWN */}
+        {/* Workspace Dropdown */}
         <div className="relative">
           <button 
             onClick={() => toggleDropdown('workspace')}
@@ -141,7 +145,7 @@ const TopBar = ({ toggleMobileMenu }) => {
           )}
         </div>
 
-        {/* 2. NOTIFICATIONS DROPDOWN */}
+        {/* Notifications Dropdown */}
         <div className="relative">
           <button 
             onClick={() => toggleDropdown('notifications')}
@@ -150,7 +154,6 @@ const TopBar = ({ toggleMobileMenu }) => {
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
-            {/* Red dot indicator */}
             <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
           </button>
 
@@ -178,7 +181,7 @@ const TopBar = ({ toggleMobileMenu }) => {
           )}
         </div>
 
-        {/* 3. PROFILE DROPDOWN */}
+        {/* Profile Dropdown */}
         <div className="relative">
           <button 
             onClick={() => toggleDropdown('profile')}
@@ -192,13 +195,11 @@ const TopBar = ({ toggleMobileMenu }) => {
 
           {activeDropdown === 'profile' && (
             <div className="absolute right-0 mt-2 w-56 md:w-64 bg-white border border-slate-200 rounded-lg shadow-xl py-1">
-              {/* User Info Header */}
               <div className="px-4 py-3 border-b border-slate-100 mb-1">
                 <p className="text-sm font-semibold text-slate-800 truncate">{userName}</p>
                 <p className="text-xs text-slate-500 truncate">{userEmail}</p>
               </div>
 
-              {/* Menu Items */}
               <button className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition-colors">
                 <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -214,7 +215,6 @@ const TopBar = ({ toggleMobileMenu }) => {
                 Account Settings
               </button>
 
-              {/* Logout Section */}
               <div className="border-t border-slate-100 mt-1 pt-1">
                 <button 
                   onClick={handleLogout}
@@ -232,11 +232,6 @@ const TopBar = ({ toggleMobileMenu }) => {
 
       </div>
     </header>
-     <div className="bg-[#fefce8]  text-[#854d0e] px-4 py-3 rounded-t-lg flex justify-between items-center text-sm font-medium">
-      <span className="flex items-center gap-2">📋 Demo environment Shared backend not connected...</span>
-      <span className="text-xs font-mono opacity-70">Stop & Shop - Merchant - MRC-LBR-2081</span>
-    </div>
-    </>
   );
 };
 

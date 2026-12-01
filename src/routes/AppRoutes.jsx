@@ -5,7 +5,10 @@ import { Toaster } from 'react-hot-toast';
 // Pages
 import LoginPage from '../pages/Login';
 import DashboardPage from '../pages/Dashboard'; // This is your layout file with Sidebar & TopBar
-
+import FinancialOperationsView from '../features/financials/FinancialOperationsView';
+import PaymentsBillingView from '../features/payments/PaymentsBillingView';
+import PayLinkView from '../features/paylink/PayLinkView';
+import ApprovalsView from '../features/approvals/ApprovalsView';
 // Protection
 import ProtectedRoute from './ProtectedRoute';
 import DashboardView from '../features/dashboard/DashboardView';
@@ -30,7 +33,10 @@ const AppRoutes = () => {
             
             {/* 👇 The actual Overview page loads here */}
             <Route path="overview" element={<DashboardView/>} />
-            
+              <Route path="financial-operations" element={<FinancialOperationsView />} />
+  <Route path="payments-billing" element={<PaymentsBillingView />} />
+   <Route path="paylink" element={<PayLinkView />} />
+  <Route path="approvals" element={<ApprovalsView />} />
             {/* Add other pages here later */}
             {/* <Route path="payments" element={<PaymentsView />} /> */}
           </Route>

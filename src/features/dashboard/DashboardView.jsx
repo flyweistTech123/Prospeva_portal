@@ -1,7 +1,7 @@
 // src/features/dashboard/DashboardView.jsx
 import React from 'react';
 import WelcomeHeader from './components/WelcomeHeader';
-import ModuleSearch from './components/ModuleSearch';
+
 import MerchantBanner from './components/MerchantBanner';
 import StatsCards from './components/StatsCards';
 import QuickActions from './components/QuickActions';
@@ -9,12 +9,13 @@ import PurposeBuiltOperations from './components/PurposeBuiltOperations';
 import RecentTransactions from './components/RecentTransactions';
 import MoneyMovementChart from './components/MoneyMovementChart';
 import SmartRouteBanner from './components/SmartRouteBanner';
+import ModuleSearch from '../../components/shared/ModuleSearch';
 
 const DashboardView = () => {
   return (
     <div className="max-w-[1400px] mx-auto pb-16">
     
-      <ModuleSearch />
+     <ModuleSearch />
      <MerchantBanner/>
 
       <StatsCards />

@@ -5,3 +5,7 @@ export const loginVendor = async (credentials) => {
   const response = await apiClient.post('/vendor/signin', credentials);
   return response.data;
 };
+export const registerVendor = async (data) => {
+  const response = await apiClient.post('/vendor/registration', data);
+  return response.data;
+};

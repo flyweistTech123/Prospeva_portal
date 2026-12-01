@@ -10,6 +10,7 @@ import PaymentsBillingView from '../features/payments/PaymentsBillingView';
 import PayLinkView from '../features/paylink/PayLinkView';
 import ApprovalsView from '../features/approvals/ApprovalsView';
 import PeopleAccountsView from '../features/people/PeopleAccountsView';
+import RegisterPage from '../pages/Register';
 
 // Protection
 import ProtectedRoute from './ProtectedRoute';
@@ -23,7 +24,7 @@ const AppRoutes = () => {
             <Routes>
                 {/* Public Routes */}
                 <Route path="/login" element={<LoginPage />} />
-
+                <Route path="/register" element={<RegisterPage />} />
                 {/* Protected Routes (Requires Login) */}
                 <Route element={<ProtectedRoute />}>
 

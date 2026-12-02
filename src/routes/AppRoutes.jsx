@@ -11,11 +11,19 @@ import PayLinkView from '../features/paylink/PayLinkView';
 import ApprovalsView from '../features/approvals/ApprovalsView';
 import PeopleAccountsView from '../features/people/PeopleAccountsView';
 import RegisterPage from '../pages/Register';
-
+import MerchantFinancingView from '../features/financing/MerchantFinancingView';
 // Protection
 import ProtectedRoute from './ProtectedRoute';
 import DashboardView from '../features/dashboard/DashboardView';
-
+import OrganizationControlView from '../features/organization/OrganizationControlView';
+import ReconciliationView from '../features/reconciliation/ReconciliationView';
+import ReportsView from '../features/reports/ReportsView';
+import DocumentsView from '../features/documents/DocumentsView';
+import ConnectionsView from '../features/connections/ConnectionsView';
+import ConnectivityView from '../features/connectivity/ConnectivityView';
+import DeveloperApiView from '../features/developer/DeveloperApiView';
+import SupportView from '../features/support/SupportView';
+import ProspevaAIView from '../features/ai/ProspevaAIView';
 const AppRoutes = () => {
     return (
         <>
@@ -41,6 +49,16 @@ const AppRoutes = () => {
                         <Route path="paylink" element={<PayLinkView />} />
                         <Route path="approvals" element={<ApprovalsView />} />
                         <Route path="people" element={<PeopleAccountsView />} />
+                        <Route path="merchant-financing" element={<MerchantFinancingView />} />
+                        <Route path="organization-control" element={<OrganizationControlView />} />
+                        <Route path="reconciliation" element={<ReconciliationView />} />
+                        <Route path="reports" element={<ReportsView />} />
+                        <Route path="documents" element={<DocumentsView />} />
+                        <Route path="connections" element={<ConnectionsView />} />
+                        <Route path="connectivity" element={<ConnectivityView />} />
+                        <Route path="developer-api" element={<DeveloperApiView />} />
+                        <Route path="support" element={<SupportView />} />
+                        <Route path="prospeva-ai" element={<ProspevaAIView />} />
                         {/* Add other pages here later */}
                         {/* <Route path="payments" element={<PaymentsView />} /> */}
                     </Route>

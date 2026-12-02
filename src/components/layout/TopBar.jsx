@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useNavigate, useLocation } from 'react-router-dom'; // 👈 Added useLocation
+import { useNavigate, useLocation } from 'react-router-dom'; // 👈 Import useLocation
 import toast from 'react-hot-toast';
 import { logout, switchWorkspace } from '../../features/auth/authSlice';
 
@@ -8,19 +8,35 @@ const TopBar = ({ toggleMobileMenu }) => {
   const { user, activeWorkspace } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const location = useLocation(); // 👈 Get current route
+  
+  // 👇 Get the current URL path
+  const location = useLocation(); 
 
-  // --- DYNAMIC PAGE TITLE LOGIC ---
+  // 👇 MAP ALL URL PATHS TO THEIR PAGE TITLES
   const getPageTitle = () => {
     const path = location.pathname;
+    
+    // Core Routes
     if (path === '/' || path === '/overview') return 'Overview';
     if (path === '/financial-operations') return 'Financial operations';
     if (path === '/payments-billing') return 'Payments & billing';
-    if (path === '/connections') return 'Connections';
     if (path === '/paylink') return 'PayLink & QR';
     if (path === '/approvals') return 'Approvals';
-    if (path === '/people') return 'People & accounts';
-    return 'Overview'; // Default fallback
+    if (path === '/people') return 'People & accounts'; // 👈 THIS FIXES YOUR ISSUE
+    if (path === '/connections') return 'Connections';
+
+    // Extended Routes
+    if (path === '/merchant-financing') return 'Merchant financing';
+    if (path === '/organization-control') return 'Organization control';
+    if (path === '/reconciliation') return 'Reconciliation';
+    if (path === '/reports') return 'Reports';
+    if (path === '/documents') return 'Documents';
+    if (path === '/connectivity') return 'Connectivity & Sync';
+    if (path === '/developer-api') return 'Developer & API';
+    if (path === '/support') return 'Support';
+
+    // Default fallback
+    return 'Overview'; 
   };
 
   const userName = user?.name || 'Kelvin Fallah';
@@ -97,18 +113,21 @@ const TopBar = ({ toggleMobileMenu }) => {
           <p className="text-[10px] md:text-xs font-bold text-green-600 uppercase tracking-widest mb-0.5 md:mb-1">
             Good morning
           </p>
-          {/* 👇 DYNAMIC TITLE HERE 👇 */}
+          {/* 👇 The title is dynamic based on the URL 👇 */}
           <h1 className="text-xl md:text-3xl font-normal text-slate-800">
             {getPageTitle()}
           </h1>
         </div>
       </div>
 
-      {/* RIGHT SIDE: Actions (Unchanged) */}
+      {/* RIGHT SIDE: Actions */}
       <div className="flex items-center gap-2 md:gap-3">
         
         {/* Prototype Mode Badge */}
-        
+        <div className="hidden xl:flex items-center gap-2 bg-[#fffbeb] text-[#b45309] px-3 py-1.5 rounded-full border border-[#fef3c7] text-xs font-semibold">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#d97706]"></span>
+          Prototype mode
+        </div>
 
         {/* Workspace Dropdown */}
         <div className="relative">

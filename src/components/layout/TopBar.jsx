@@ -124,10 +124,7 @@ const TopBar = ({ toggleMobileMenu }) => {
       <div className="flex items-center gap-2 md:gap-3">
         
         {/* Prototype Mode Badge */}
-        <div className="hidden xl:flex items-center gap-2 bg-[#fffbeb] text-[#b45309] px-3 py-1.5 rounded-full border border-[#fef3c7] text-xs font-semibold">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#d97706]"></span>
-          Prototype mode
-        </div>
+       
 
         {/* Workspace Dropdown */}
         <div className="relative">

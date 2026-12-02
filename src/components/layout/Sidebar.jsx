@@ -4,7 +4,7 @@ import { useNavigate, NavLink } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { logout } from '../../features/auth/authSlice';
 
-const Sidebar = ({ isOpen, setIsOpen }) => {
+const Sidebar = ({ isOpen, setIsOpen, isCollapsed }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -34,120 +34,105 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
 
   return (
     <>
-      {/* MOBILE OVERLAY */}
       {isOpen && (
-        <div 
-          className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity"
-          onClick={() => setIsOpen(false)}
-        />
+        <div className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity" onClick={() => setIsOpen(false)} />
       )}
 
-      {/* SIDEBAR CONTAINER */}
       <div 
         className={`
-          fixed inset-y-0 left-0 z-50 w-64 text-white flex flex-col h-full 
-          transform transition-transform duration-300 ease-in-out shadow-2xl
+          fixed inset-y-0 left-0 z-50 text-white flex flex-col h-full 
+          transform transition-all duration-300 ease-in-out shadow-2xl
           ${isOpen ? 'translate-x-0' : '-translate-x-full'}
           md:relative md:translate-x-0 md:shadow-none
+          ${isCollapsed ? 'md:w-20' : 'md:w-64'} w-64
         `}
-        style={{
-          background: "radial-gradient(circle at 85% 15%, #114cb3 0, transparent 33%), linear-gradient(145deg, #071b48, #264780 62%, #1765dd)"
-        }}
+        style={{ background: "radial-gradient(circle at 85% 15%, #114cb3 0, transparent 33%), linear-gradient(145deg, #071b48, #264780 62%, #1765dd)" }}
       >
-        
-        {/* Mobile Close Button */}
-        <button 
-          onClick={() => setIsOpen(false)}
-          className="absolute top-5 right-4 p-2 text-white/50 hover:text-white md:hidden z-50"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <button onClick={() => setIsOpen(false)} className="absolute top-5 right-4 p-2 text-white/50 hover:text-white md:hidden z-50">
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
 
-        {/* Logo area */}
-        <div className="px-5 py-6 flex items-center justify-between">
-           <img src="/logo.png" alt="prospevalogo" className="w-auto h-12"/>
-
-          <span className="text-[9px] font-bold border border-white/30 text-white/90 px-2 py-1 rounded-full uppercase tracking-widest">
-            Business
-          </span>
+        {/* Logo */}
+        <div className={`px-5 py-6 flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+           {!isCollapsed && <img src="/logo.png" alt="prospevalogo" className="w-auto h-10 transition-opacity duration-300"/>}
+           {isCollapsed && <div className="w-8 h-8 bg-[#0a4bcc] rounded flex items-center justify-center font-bold text-white shrink-0">P</div>}
+          {!isCollapsed && <span className="text-[9px] font-bold border border-white/30 text-white/90 px-2 py-1 rounded-full uppercase tracking-widest whitespace-nowrap">Business</span>}
         </div>
 
-        {/* Active Workspace Card */}
-        <div className="mx-4 p-4 rounded-xl border border-white/10 shadow-inner mt-2 bg-white/5 backdrop-blur-sm">
-          <p className="text-[10px] text-white/60 uppercase tracking-wider mb-2 font-semibold">Active workspace</p>
-          <div className="flex items-center gap-3">
-            <div className="bg-white/10 p-1.5 rounded-lg">
-              <svg className="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
+        {/* Workspace Card */}
+        <div className={`mx-3 rounded-xl border border-white/10 shadow-inner mt-2 bg-white/5 backdrop-blur-sm transition-all duration-300 ${isCollapsed ? 'p-2 flex justify-center' : 'p-4'}`}>
+          {isCollapsed ? (
+            <div className="bg-white/10 p-2 rounded-lg">
+              <svg className="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold truncate">Stop & Shop</p>
-              <p className="text-[10px] text-white/50 truncate">MRC-LBR-2081</p>
-            </div>
-            <svg className="w-5 h-5 text-green-400/80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
+          ) : (
+            <>
+              <p className="text-[10px] text-white/60 uppercase tracking-wider mb-2 font-semibold">Active workspace</p>
+              <div className="flex items-center gap-3">
+                <div className="bg-white/10 p-1.5 rounded-lg shrink-0">
+                  <svg className="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold truncate">Stop & Shop</p>
+                  <p className="text-[10px] text-white/50 truncate">MRC-LBR-2081</p>
+                </div>
+                <svg className="w-5 h-5 text-green-400/80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              </div>
+            </>
+          )}
         </div>
 
-        {/* Navigation Menu */}
+        {/* Nav Menu */}
         <nav className="flex-1 mt-6 px-3 space-y-1 overflow-y-auto custom-scrollbar">
           {navItems.map((item) => (
             <NavLink 
               key={item.name}
               to={item.path}
-              className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-lg font-medium text-sm transition-colors ${
-                isActive 
-                  ? 'bg-white/10 text-white border-l-4 border-green-500' 
-                  : 'text-white/70 hover:bg-white/5 hover:text-white border-l-4 border-transparent'
+              title={isCollapsed ? item.name : undefined}
+              className={({ isActive }) => `flex items-center rounded-lg font-medium text-sm transition-colors ${
+                isCollapsed ? 'justify-center px-2 py-3' : 'gap-3 px-4 py-2.5'
+              } ${
+                isActive ? 'bg-white/10 text-white border-l-4 border-green-500' : 'text-white/70 hover:bg-white/5 hover:text-white border-l-4 border-transparent'
               }`}
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={item.icon} />
-              </svg>
-              {item.name}
-              {item.badge && (
-                <span className="ml-auto bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full group-hover:bg-red-600 transition-colors">
-                  {item.badge}
-                </span>
-              )}
+              <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={item.icon} /></svg>
+              {!isCollapsed && <span className="truncate">{item.name}</span>}
+              {!isCollapsed && item.badge && <span className="ml-auto bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full">{item.badge}</span>}
+              {isCollapsed && item.badge && item.badge !== '0' && <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-[#0f2f6a]"></span>}
             </NavLink>
           ))}
           
-          {/* 👇 UPDATED AI SECTION 👇 */}
           <div className="pt-4 mt-4 border-t border-white/10 pb-4">
             <NavLink 
               to="/prospeva-ai"
-              className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 shadow-lg ${
-                isActive 
-                  ? 'bg-gradient-to-r from-[#5c35d9] to-[#7c3aed] text-white ring-2 ring-purple-400 shadow-[#5c35d9]/40' 
-                  : 'bg-gradient-to-r from-[#5c35d9] to-[#7c3aed] text-white shadow-[#5c35d9]/20 hover:opacity-90'
+              title={isCollapsed ? 'ProspevaAI' : undefined}
+              className={({ isActive }) => `flex items-center rounded-lg font-medium text-sm transition-all duration-200 shadow-lg ${
+                isCollapsed ? 'justify-center p-3' : 'gap-3 px-4 py-2.5'
+              } ${
+                isActive ? 'bg-gradient-to-r from-[#5c35d9] to-[#7c3aed] text-white ring-2 ring-purple-400' : 'bg-gradient-to-r from-[#5c35d9] to-[#7c3aed] text-white hover:opacity-90'
               }`}
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              ProspevaAI
+              <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+              {!isCollapsed && <span className="truncate">ProspevaAI</span>}
             </NavLink>
           </div>
         </nav>
 
-        {/* Bottom Section */}
-        <div className="p-4 mt-auto border-t border-white/10 bg-black/20">
-          <p className="text-[10px] text-white/50 uppercase tracking-wider mb-1 font-semibold">Prospeva Demo</p>
-          <p className="text-xs text-white/40 mb-4">Saved requests · Local review history</p>
-          
+        {/* Bottom */}
+        <div className="p-3 mt-auto border-t border-white/10 bg-black/20 flex flex-col gap-2">
+          {!isCollapsed && (
+            <div className="mb-2">
+              <p className="text-[10px] text-white/50 uppercase tracking-wider mb-1 font-semibold">Prospeva Demo</p>
+              <p className="text-xs text-white/40">Saved requests · Local review history</p>
+            </div>
+          )}
           <button 
             onClick={handleLogout}
-            className="flex items-center justify-center gap-2 w-full px-4 py-2 bg-white/5 hover:bg-red-500/10 text-white/70 hover:text-red-400 border border-white/10 hover:border-red-500/30 rounded-lg text-sm font-medium transition-all duration-200"
+            title={isCollapsed ? "Sign out" : undefined}
+            className={`flex items-center justify-center gap-2 w-full py-2 bg-white/5 hover:bg-red-500/10 text-white/70 hover:text-red-400 border border-white/10 hover:border-red-500/30 rounded-lg text-sm font-medium transition-all duration-200 ${isCollapsed ? 'px-2' : 'px-4'}`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            Sign out
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+            {!isCollapsed && <span>Sign out</span>}
           </button>
         </div>
       </div>

@@ -1,0 +1,7 @@
+// src/features/billing/billingSelectors.js
+
+// Selects the entire invoices state ({ data, status, error })
+export const selectInvoices = (state) => state.paymentAndBilling.invoices;
+
+// Selects the entire invoice stats state ({ data, status, error })
+export const selectInvoiceStats = (state) => state.paymentAndBilling.stats;

@@ -5,3 +5,6 @@ export const selectInvoices = (state) => state.paymentAndBilling.invoices;
 
 // Selects the entire invoice stats state ({ data, status, error })
 export const selectInvoiceStats = (state) => state.paymentAndBilling.stats;
+
+
+export const selectCreateInvoiceState = (state) => state.paymentAndBilling.create;

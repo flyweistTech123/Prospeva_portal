@@ -6,12 +6,8 @@ const DemoBanner = () => {
       
       {/* Left Side: Icon and Text */}
       <div className="flex items-center gap-2">
-        <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4zm0 5c0 2.21 3.582 4 8 4s8-1.79 8-4" />
-        </svg>
-        <p>
-          <span className="font-bold">Demo environment</span> Shared backend not connected · external payment rails and provider integrations are disabled.
-        </p>
+       
+       
       </div>
 
       {/* Right Side: Workspace Info */}

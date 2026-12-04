@@ -4,7 +4,6 @@ import { logout } from "../../../features/auth/authSlice";
 import { toApiError, request } from "../../../services/apiClient";
 
 // --- Service Functions ---
-// If you have a separate billingService.js file, you can move these there.
 export async function fetchInvoicesRequest({ search = "", status = "", page = 1, limit = 50 } = {}) {
   const params = new URLSearchParams();
   if (search) params.set("search", search);
@@ -18,6 +17,15 @@ export async function fetchInvoicesRequest({ search = "", status = "", page = 1,
 
 export async function fetchInvoiceStatsRequest() {
   const response = await request("/vendor/billing/invoices/stats");
+  return response.data;
+}
+
+// NEW: Create invoice
+export async function createInvoiceRequest(payload) {
+  const response = await request("/vendor/billing/invoices", {
+    method: "POST",
+    body: payload,
+  });
   return response.data;
 }
 
@@ -52,6 +60,22 @@ export const fetchInvoiceStats = createAsyncThunk(
   }
 );
 
+// NEW: Create invoice thunk — refetch list + stats on success
+export const createInvoice = createAsyncThunk(
+  "billing/createInvoice",
+  async (payload, { rejectWithValue, dispatch }) => {
+    try {
+      const created = await createInvoiceRequest(payload);
+      // Refresh data so the new invoice and updated stats show immediately
+      dispatch(fetchInvoices({ search: "", status: "", page: 1, limit: 50 }));
+      dispatch(fetchInvoiceStats());
+      return created;
+    } catch (error) {
+      return rejectWithValue(toApiError(error, "Unable to create invoice."));
+    }
+  }
+);
+
 // --- Slice ---
 const createRequestState = () => ({
   data: null,
@@ -62,12 +86,18 @@ const createRequestState = () => ({
 const initialState = {
   invoices: createRequestState(),
   stats: createRequestState(),
+  create: createRequestState(), // NEW
 };
 
 const billingSlice = createSlice({
   name: "paymentAndBilling",
   initialState,
-  reducers: {},
+  reducers: {
+    // NEW: reset create state (e.g. when closing modal)
+    resetCreateInvoiceState: (state) => {
+      state.create = createRequestState();
+    },
+  },
   extraReducers: (builder) => {
     builder
       // Fetch Invoices
@@ -102,9 +132,26 @@ const billingSlice = createSlice({
         };
       })
 
+      // Create Invoice
+      .addCase(createInvoice.pending, (state) => {
+        state.create.status = "pending";
+        state.create.error = null;
+      })
+      .addCase(createInvoice.fulfilled, (state, action) => {
+        state.create.status = "fulfilled";
+        state.create.data = action.payload;
+      })
+      .addCase(createInvoice.rejected, (state, action) => {
+        state.create.status = "rejected";
+        state.create.error = action.payload || {
+          message: action.error.message || "Unable to create invoice.",
+        };
+      })
+
       // Reset state on logout
       .addCase(logout, () => initialState);
   },
 });
 
+export const { resetCreateInvoiceState } = billingSlice.actions;
 export default billingSlice.reducer;

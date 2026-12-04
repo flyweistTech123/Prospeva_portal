@@ -7,12 +7,12 @@ import InlineError from "../../components/UI/InlineError";
 import { fetchInvoices, fetchInvoiceStats } from "../payments/billing/billingSlice";
 import { selectInvoices, selectInvoiceStats } from "../payments/billing/billingSelectors";
 import { formatMoney, formatDate, statusBadge } from "../payments//billing/billingFormatters";
-
+import CreateInvoiceModal from "../payments/billing/CreateInvoiceModal";
 const PaymentsBillingView = () => {
   const dispatch = useDispatch();
   const invoices = useSelector(selectInvoices);
   const stats = useSelector(selectInvoiceStats);
-
+  const [createOpen, setCreateOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -52,7 +52,10 @@ const PaymentsBillingView = () => {
             Create, schedule and collect merchant payments with LRD or USD settlement.
           </p>
         </div>
-        <button className="flex items-center gap-2 bg-[#0a4bcc] hover:bg-[#083da8] text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shrink-0 shadow-sm">
+        <button
+          onClick={() => setCreateOpen(true)}
+          className="flex items-center gap-2 bg-[#0a4bcc] hover:bg-[#083da8] text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shrink-0 shadow-sm"
+        >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
           </svg>
@@ -253,6 +256,7 @@ const PaymentsBillingView = () => {
           />
         </div>
       )}
+      <CreateInvoiceModal open={createOpen} onClose={() => setCreateOpen(false)} />
     </div>
   );
 };

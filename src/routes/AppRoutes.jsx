@@ -26,6 +26,9 @@ import SupportView from '../features/support/SupportView';
 import ProspevaAIView from '../features/ai/ProspevaAIView';
 import SmartRoutePage from '../pages/smartRoutePage';
 import TransactionDetailPage from '../pages/TransactionDetailPage'
+import CatalogPayLinksView from '../pages/overview/CatalogPayLinksView';
+import SettlementsView from '../pages/overview/SettlementsView';
+import CustomersView from '../pages/overview/CustomersView';
 
 const AppRoutes = () => {
     return (
@@ -63,10 +66,13 @@ const AppRoutes = () => {
                         <Route path="support" element={<SupportView />} />
                         <Route path="prospeva-ai" element={<ProspevaAIView />} />
 
-                          <Route path="/overview/smart-route-view" element={<SmartRoutePage/>} /> 
-                         
-                          <Route path="/overview/transactions" element={<TransactionDetailPage />} />
-<Route path="/overview/transactions/:reference" element={<TransactionDetailPage/>} />
+                        <Route path="/overview/smart-route-view" element={<SmartRoutePage />} />
+
+                        <Route path="/overview/transactions" element={<TransactionDetailPage />} />
+                        <Route path="/overview/transactions/:reference" element={<TransactionDetailPage />} />
+                        <Route path="catalog-paylinks" element={<CatalogPayLinksView />} />
+                        <Route path="settlements" element={<SettlementsView />} />
+                        <Route path="customers" element={<CustomersView />} />
                         {/* Add other pages here later */}
                         {/* <Route path="payments" element={<PaymentsView />} /> */}
                     </Route>

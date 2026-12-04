@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import ModuleSearch from '../../components/shared/ModuleSearch';
+import Modal from '../../components/UI/Modal'; 
 
 const PayLinkView = () => {
   const [activeTab, setActiveTab] = useState('my-qr'); // 'my-qr' or 'scan-qr'
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   return (
     <div className="max-w-[1400px] mx-auto pb-16">
@@ -17,7 +19,10 @@ const PayLinkView = () => {
             Receive payments into the correct Stop & Shop profile and LRD or USD wallet.
           </p>
         </div>
-        <button className="flex items-center gap-2 bg-[#0a4bcc] hover:bg-[#083da8] text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shrink-0 shadow-sm">
+        <button 
+          onClick={() => setIsAddModalOpen(true)}
+          className="flex items-center gap-2 bg-[#0a4bcc] hover:bg-[#083da8] text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shrink-0 shadow-sm"
+        >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" /></svg>
           Add item or service
         </button>
@@ -191,6 +196,63 @@ const PayLinkView = () => {
            </div>
         </div>
       )}
+
+      {/* Add Item/Service Modal */}
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="Add item or service"
+        subtitle="Create a reusable payment link for your catalog."
+      >
+        <div className="space-y-4 py-2">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Item / Service Name</label>
+            <input 
+              type="text" 
+              placeholder="e.g. Monthly Service, Standard Payment" 
+              className="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-[#0a4bcc]" 
+            />
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Amount</label>
+              <input 
+                type="number" 
+                placeholder="0.00" 
+                className="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-[#0a4bcc]" 
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Currency</label>
+              <select className="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-[#0a4bcc] bg-white">
+                <option>LRD</option>
+                <option>USD</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 mt-2">
+            <input type="checkbox" id="openAmount" className="rounded border-slate-300" />
+            <label htmlFor="openAmount" className="text-sm text-slate-700">Allow payer to enter custom amount</label>
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-200">
+          <button 
+            onClick={() => setIsAddModalOpen(false)}
+            className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+          <button 
+            onClick={() => setIsAddModalOpen(false)}
+            className="px-4 py-2 bg-[#0a4bcc] text-white rounded-lg text-sm font-medium hover:bg-[#083da8]"
+          >
+            Save item
+          </button>
+        </div>
+      </Modal>
 
     </div>
   );

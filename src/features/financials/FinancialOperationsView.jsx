@@ -1,12 +1,16 @@
 import React, { useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import ModuleSearch from "../../components/shared/ModuleSearch";
+import Modal from "../../components/UI/Modal";
 import { useFinancialOverview } from "./hooks/useFinancialOverview";
-import MoveFundsModal from "./MoveFundsModal";
 import { formatMoney, formatCompact } from "./financialFormatters";
 
-const StatCard = ({ title, value, sub, icon, loading }) => (
-  <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex items-center justify-between cursor-pointer hover:border-[#0a4bcc] transition-colors group">
+// Updated StatCard to accept onClick
+const StatCard = ({ title, value, sub, icon, loading, onClick }) => (
+  <div 
+    onClick={onClick}
+    className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex items-center justify-between cursor-pointer hover:border-[#0a4bcc] transition-colors group"
+  >
     <div className="flex items-center gap-4">
       <div className="w-10 h-10 bg-blue-50 text-[#0a4bcc] rounded-lg flex items-center justify-center shrink-0">
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -36,7 +40,9 @@ const StatCard = ({ title, value, sub, icon, loading }) => (
 
 const FinancialOperationsView = () => {
   const { data, loading, error, refetch } = useFinancialOverview();
-  const [isMoveFundsOpen, setIsMoveFundsOpen] = useState(false);
+  
+  // Single state to manage which modal is currently open
+  const [activeModal, setActiveModal] = useState(null);
 
   if (error) {
     return (
@@ -82,7 +88,7 @@ const FinancialOperationsView = () => {
           </p>
         </div>
         <button
-          onClick={() => setIsMoveFundsOpen(true)}
+          onClick={() => setActiveModal("moveFunds")}
           className="flex items-center gap-2 bg-[#0a4bcc] hover:bg-[#083da8] text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shrink-0 shadow-sm"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -92,7 +98,7 @@ const FinancialOperationsView = () => {
         </button>
       </div>
 
-      {/* Top Stat Cards */}
+      {/* Top Stat Cards - Now Clickable */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <StatCard
           title="Prospeva LRD wallet"
@@ -100,6 +106,7 @@ const FinancialOperationsView = () => {
           sub="Available balance"
           icon="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
           loading={loading}
+          onClick={() => setActiveModal("lrdWallet")}
         />
         <StatCard
           title="Prospeva USD wallet"
@@ -107,6 +114,7 @@ const FinancialOperationsView = () => {
           sub="Available balance"
           icon="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
           loading={loading}
+          onClick={() => setActiveModal("usdWallet")}
         />
         <StatCard
           title={bank.bankName || "Partner bank"}
@@ -114,6 +122,7 @@ const FinancialOperationsView = () => {
           sub={bank.isConnected ? `••• ${bank.maskedAccountNumber}` : "Not connected"}
           icon="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
           loading={loading}
+          onClick={() => setActiveModal("partnerBank")}
         />
         <StatCard
           title="Mobile money settlement"
@@ -121,6 +130,7 @@ const FinancialOperationsView = () => {
           sub={mm.pendingLRD ? `${formatMoney(mm.pendingLRD, "LRD")} pending` : "No pending"}
           icon="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
           loading={loading}
+          onClick={() => setActiveModal("mobileMoney")}
         />
       </div>
 
@@ -277,7 +287,73 @@ const FinancialOperationsView = () => {
         </div>
       )}
 
-      <MoveFundsModal isOpen={isMoveFundsOpen} onClose={() => setIsMoveFundsOpen(false)} />
+      {/* --- MODALS --- */}
+
+      {/* 1. Move Funds Modal */}
+      <Modal
+        isOpen={activeModal === "moveFunds"}
+        onClose={() => setActiveModal(null)}
+        title="Move Funds"
+        subtitle="Transfer money between your accounts"
+      >
+        <div className="py-6 text-center text-slate-500">
+          <p>Move funds form goes here.</p>
+        </div>
+      </Modal>
+
+      {/* 2. Prospeva LRD Wallet Modal */}
+      <Modal
+        isOpen={activeModal === "lrdWallet"}
+        onClose={() => setActiveModal(null)}
+        title="Prospeva LRD Wallet"
+        subtitle="Available balance details"
+      >
+        <div className="py-6 text-center text-slate-500">
+          <p className="text-3xl font-bold text-slate-800 mb-2">{formatMoney(wallets.LRD, "LRD")}</p>
+          <p>Recent LRD wallet activity goes here.</p>
+        </div>
+      </Modal>
+
+      {/* 3. Prospeva USD Wallet Modal */}
+      <Modal
+        isOpen={activeModal === "usdWallet"}
+        onClose={() => setActiveModal(null)}
+        title="Prospeva USD Wallet"
+        subtitle="Available balance details"
+      >
+        <div className="py-6 text-center text-slate-500">
+          <p className="text-3xl font-bold text-slate-800 mb-2">{formatMoney(wallets.USD, "USD")}</p>
+          <p>Recent USD wallet activity goes here.</p>
+        </div>
+      </Modal>
+
+      {/* 4. Partner Bank Modal */}
+      <Modal
+        isOpen={activeModal === "partnerBank"}
+        onClose={() => setActiveModal(null)}
+        title={bank.bankName || "Partner Bank"}
+        subtitle="Bank account details"
+      >
+        <div className="py-6 text-center text-slate-500">
+          <p className="text-3xl font-bold text-slate-800 mb-2">{formatMoney(bank.balanceUSD, "USD")}</p>
+          <p>Account ending in {bank.maskedAccountNumber}</p>
+        </div>
+      </Modal>
+
+      {/* 5. Mobile Money Settlement Modal */}
+      <Modal
+        isOpen={activeModal === "mobileMoney"}
+        onClose={() => setActiveModal(null)}
+        title="Mobile Money Settlement"
+        subtitle="Settlement account details"
+      >
+        <div className="py-6 text-center text-slate-500">
+          <p className="text-3xl font-bold text-slate-800 mb-2">{formatMoney(mm.balanceLRD, "LRD")}</p>
+          <p className="text-amber-600 mb-4">{formatMoney(mm.pendingLRD, "LRD")} pending</p>
+          <p>Recent mobile money settlements go here.</p>
+        </div>
+      </Modal>
+
     </div>
   );
 };

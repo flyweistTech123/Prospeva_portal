@@ -1,23 +1,29 @@
 // src/features/dashboard/hooks/useSession.js
-import { useEffect, useState, useCallback } from "react";
-import { fetchSession } from "../../../api/portalApi";
+import { useCallback, useEffect } from "react";
+import { useAppDispatch, useAppSelector } from "../../../hooks/reduxHooks";
+import { fetchDashboardSession } from "../dashboardSlice";
 
 export function useSession() {
-  const [session, setSession] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const dispatch = useAppDispatch();
+  const { data: session, status, error } = useAppSelector(
+    (state) => state.dashboard.session,
+  );
 
-  const load = useCallback(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError(null);
-    fetchSession()
-      .then((d) => !cancelled && setSession(d))
-      .catch((e) => !cancelled && setError(e.message))
-      .finally(() => !cancelled && setLoading(false));
-    return () => { cancelled = true; };
-  }, []);
+  useEffect(() => {
+    if (status === "idle") {
+      dispatch(fetchDashboardSession());
+    }
+  }, [dispatch, status]);
 
-  useEffect(() => load(), [load]);
-  return { session, loading, error, refetch: load };
+  const refetch = useCallback(
+    () => dispatch(fetchDashboardSession()),
+    [dispatch],
+  );
+
+  return {
+    session,
+    loading: status === "pending",
+    error: error?.message || null,
+    refetch,
+  };
 }

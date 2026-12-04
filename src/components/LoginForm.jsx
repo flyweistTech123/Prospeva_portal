@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useAppDispatch, useAppSelector } from '../hooks/reduxHooks';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { loginStart, loginSuccess, loginFailure } from '../features/auth/authSlice';
-import { loginVendor } from '../features/api/authApi';
+import { loginVendor } from '../features/auth/authSlice';
 
 const LoginForm = () => {
     // Pre-filled with your QA test credentials
@@ -11,30 +10,21 @@ const LoginForm = () => {
     const [password, setPassword] = useState('Prospeva#2026');
     const [showPassword, setShowPassword] = useState(false);
 
-    const dispatch = useDispatch();
+    const dispatch = useAppDispatch();
     const navigate = useNavigate();
-    const { isLoading } = useSelector((state) => state.auth);
+    const isLoading = useAppSelector((state) => state.auth.isLoading);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        dispatch(loginStart());
 
         try {
-            const data = await loginVendor({ email, password });
-
-            // Adjust these keys based on your exact backend response
-            dispatch(loginSuccess({
-                user: data.user || data.vendor || { name: 'Kelvin Fallah', email: email },
-                token: data.token || data.accessToken
-            }));
+            await dispatch(loginVendor({ email, password })).unwrap();
 
             toast.success('Welcome back to Prospeva!');
             navigate('/overview');
 
         } catch (err) {
-            console.error(err);
-            const errorMessage = err.response?.data?.message || 'Login failed. Please check credentials.';
-            dispatch(loginFailure(errorMessage));
+            const errorMessage = err?.message || 'Login failed. Please check credentials.';
             toast.error(errorMessage);
         }
     };

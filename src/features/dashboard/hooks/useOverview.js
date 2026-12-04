@@ -1,22 +1,29 @@
 // src/features/dashboard/hooks/useOverview.js
-import { useEffect, useState } from "react";
-import { fetchOverview } from "../../../api/portalApi";
+import { useCallback, useEffect } from "react";
+import { useAppDispatch, useAppSelector } from "../../../hooks/reduxHooks";
+import { fetchDashboardOverview } from "../dashboardSlice";
 
 export function useOverview() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const dispatch = useAppDispatch();
+  const { data, status, error } = useAppSelector(
+    (state) => state.dashboard.overview,
+  );
 
   useEffect(() => {
-    let cancelled = false;
+    if (status === "idle") {
+      dispatch(fetchDashboardOverview());
+    }
+  }, [dispatch, status]);
 
-    fetchOverview()
-      .then((d) => !cancelled && setData(d))
-      .catch((e) => !cancelled && setError(e.message))
-      .finally(() => !cancelled && setLoading(false));
+  const refetch = useCallback(
+    () => dispatch(fetchDashboardOverview()),
+    [dispatch],
+  );
 
-    return () => { cancelled = true; };
-  }, []);
-
-  return { data, loading, error };
+  return {
+    data,
+    loading: status === "pending",
+    error: error?.message || null,
+    refetch,
+  };
 }

@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useAppDispatch, useAppSelector } from '../hooks/reduxHooks';
 import { useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { registerVendor } from '../features/api/authApi';
-import { loginSuccess } from '../features/auth/authSlice'; // Optional: Auto-login after register
+import { registerVendor } from '../features/auth/authSlice';
 
 const RegisterForm = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const { isLoading } = useSelector((state) => state.auth);
+  const dispatch = useAppDispatch();
+  const isLoading = useAppSelector((state) => state.auth.isLoading);
 
   // Form State matching your exact API payload
   const [formData, setFormData] = useState({
@@ -45,7 +44,7 @@ const RegisterForm = () => {
     try {
       // NOTE: Because your backend returns a 503 currently, this will hit the catch block.
       // I am keeping the logic here so it works the moment the backend is back online.
-      const data = await registerVendor(formData);
+      await dispatch(registerVendor(formData)).unwrap();
       
       toast.success('Registration successful! Please log in.');
       navigate('/login');
@@ -53,9 +52,9 @@ const RegisterForm = () => {
     } catch (err) {
       console.error(err);
       // Handle 503 specifically since your URL returned it
-      const errorMessage = err.response?.status === 503 
+      const errorMessage = err?.status === 503
         ? 'The server is currently under maintenance (503). Please try again later.' 
-        : err.response?.data?.message || 'Registration failed. Please check your details.';
+        : err?.message || 'Registration failed. Please check your details.';
       
       setError(errorMessage);
       toast.error(errorMessage);

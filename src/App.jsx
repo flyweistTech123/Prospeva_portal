@@ -1,13 +1,12 @@
 // src/App.jsx
-import { BrowserRouter } from 'react-router-dom';
-import AppRoutes from './routes/AppRoutes';
+import React from "react";
+import { SkeletonTheme } from "react-loading-skeleton";
+import AppRoutes from "./routes/AppRoutes";
 
-function App() {
+export default function App() {
   return (
-    <BrowserRouter>
+    <SkeletonTheme baseColor="#e2e8f0" highlightColor="#f1f5f9">
       <AppRoutes />
-    </BrowserRouter>
+    </SkeletonTheme>
   );
 }
-
-export default App;

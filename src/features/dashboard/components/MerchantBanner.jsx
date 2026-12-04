@@ -1,38 +1,62 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
+import React from "react";
+import { NavLink } from "react-router-dom";
+import Skeleton from "react-loading-skeleton";
 
-const MerchantBanner = () => (
-  <div className="mb-8">
-    <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-sm">
-      
-      {/* Left Side: Icon & Details */}
-      <div className="flex items-center gap-4">
-        <div className="p-3 bg-blue-50 text-[#0a4bcc] rounded-lg shrink-0">
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-          </svg>
-        </div>
-        <div>
-          <p className="text-[10px] font-bold text-green-600 tracking-widest uppercase mb-1">Verified Merchant</p>
-          <h2 className="text-2xl md:text-3xl font-normal text-slate-800">Stop & Shop</h2>
-          <p className="text-sm text-slate-500 mt-1">Run sales, settlements and customer payments from one place.</p>
+const MerchantBanner = ({ workspace, loading }) => {
+  if (loading) {
+    return (
+      <div className="mb-8">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-sm">
+          <div className="flex items-center gap-4 w-full">
+            <Skeleton width={48} height={48} borderRadius={8} />
+            <div className="flex-1">
+              <Skeleton width={140} height={12} />
+              <Skeleton width={220} height={26} style={{ marginTop: 8 }} />
+              <Skeleton width="60%" height={14} style={{ marginTop: 8 }} />
+            </div>
+          </div>
+          <Skeleton width={180} height={40} borderRadius={8} />
         </div>
       </div>
+    );
+  }
 
-      {/* Right Side: Action Button */}
-      {/* 👇 Changed path to /connections to match the sidebar route 👇 */}
-      <NavLink 
-        to="/connections" 
-        className="flex items-center justify-center gap-2 border border-slate-300 text-slate-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 hover:border-[#0a4bcc] hover:text-[#0a4bcc] transition-colors w-full md:w-auto shrink-0"
-      >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
-        Manage connections
-      </NavLink>
-      
+  if (!workspace) return null;
+
+  return (
+    <div className="mb-8">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-sm">
+        <div className="flex items-center gap-4">
+          <div className="p-3 bg-blue-50 text-[#0a4bcc] rounded-lg shrink-0">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+          </div>
+          <div>
+            {workspace.isVerified && (
+              <p className="text-[10px] font-bold text-green-600 tracking-widest uppercase mb-1">
+                {workspace.badge}
+              </p>
+            )}
+            <h2 className="text-2xl md:text-3xl font-normal text-slate-800">
+              {workspace.name}
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">{workspace.tagline}</p>
+          </div>
+        </div>
+
+        <NavLink
+          to="/connections"
+          className="flex items-center justify-center gap-2 border border-slate-300 text-slate-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 hover:border-[#0a4bcc] hover:text-[#0a4bcc] transition-colors w-full md:w-auto shrink-0"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          Manage connections
+        </NavLink>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default MerchantBanner;

@@ -2,7 +2,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
-import { useSmartRoute } from "../features/dashboard/hooks/useSmartRoute";
+import { useSmartRoute } from "../../features/dashboard/hooks/useSmartRoute";
 
 const STATUS_STYLES = {
   READY: "bg-green-100 text-green-700",

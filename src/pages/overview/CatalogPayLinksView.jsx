@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ModuleSearch from '../../components/shared/ModuleSearch';
+import Modal from '../../components/UI/Modal'; 
 
 function CatalogPayLinksView() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const activities = [
     { id: 'MER-8421', name: 'Kelvin F.', desc: 'Card sale · Main store', amount: '+50.00 USD', status: 'Settled', color: 'bg-green-50 text-green-700' },
     { id: 'MER-8422', name: 'Martha K.', desc: 'PayLink · Rice order', amount: '+100.00 USD', status: 'Settled', color: 'bg-green-50 text-green-700' },
@@ -28,7 +31,10 @@ function CatalogPayLinksView() {
             Price and share products. Records and permissions are scoped to Stop & Shop (MRC-LBR-2081).
           </p>
         </div>
-        <button className="flex items-center gap-2 bg-[#0a4bcc] hover:bg-[#083da8] text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shrink-0 shadow-sm">
+        <button 
+          onClick={() => setIsModalOpen(true)}
+          className="flex items-center gap-2 bg-[#0a4bcc] hover:bg-[#083da8] text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shrink-0 shadow-sm"
+        >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" /></svg>
           Open catalog paylinks workflow
         </button>
@@ -119,6 +125,33 @@ function CatalogPayLinksView() {
           View audit
         </button>
       </div>
+
+      {/* Workflow Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="Catalog PayLinks Workflow"
+        subtitle="Create a new PayLink"
+      >
+        <div className="py-6">
+          <p className="text-sm text-slate-600 mb-4">This is where the workflow form will go.</p>
+          <div className="flex justify-end gap-3 mt-8">
+            <button 
+              onClick={() => setIsModalOpen(false)}
+              className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button 
+              onClick={() => setIsModalOpen(false)}
+              className="px-4 py-2 bg-[#0a4bcc] text-white rounded-lg text-sm font-medium hover:bg-[#083da8]"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      </Modal>
+
     </div>
   );
 }

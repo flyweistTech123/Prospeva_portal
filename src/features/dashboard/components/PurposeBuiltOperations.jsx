@@ -12,9 +12,9 @@ const ICONS = {
 
 // Map specific card keys to their respective routes
 const ROUTE_MAP = {
-  catalogPayLinks: "/catalog-paylinks", // Adjust to your actual route path
-  settlements: "/settlements",           // Adjust to your actual route path
-  customers: "/customers",               // Adjust to your actual route path
+  catalogPayLinks: "/overview/catalog-paylinks", 
+  settlements: "/overview/settlements",          
+  customers: "/overview/customers",               
 };
 
 const PurposeBuiltOperations = ({ heading, cards = [], loading }) => {

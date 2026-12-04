@@ -24,8 +24,8 @@ import ConnectivityView from '../features/connectivity/ConnectivityView';
 import DeveloperApiView from '../features/developer/DeveloperApiView';
 import SupportView from '../features/support/SupportView';
 import ProspevaAIView from '../features/ai/ProspevaAIView';
-import SmartRoutePage from '../pages/smartRoutePage';
-import TransactionDetailPage from '../pages/TransactionDetailPage'
+import SmartRoutePage from '../pages/overview/SmartRoutePage';
+import TransactionDetailPage from '../pages/overview/TransactionDetailPage'
 import CatalogPayLinksView from '../pages/overview/CatalogPayLinksView';
 import SettlementsView from '../pages/overview/SettlementsView';
 import CustomersView from '../pages/overview/CustomersView';
@@ -70,9 +70,9 @@ const AppRoutes = () => {
 
                         <Route path="/overview/transactions" element={<TransactionDetailPage />} />
                         <Route path="/overview/transactions/:reference" element={<TransactionDetailPage />} />
-                        <Route path="catalog-paylinks" element={<CatalogPayLinksView />} />
-                        <Route path="settlements" element={<SettlementsView />} />
-                        <Route path="customers" element={<CustomersView />} />
+                        <Route path="/overview/catalog-paylinks" element={<CatalogPayLinksView />} />
+                        <Route path="/overview/settlements" element={<SettlementsView />} />
+                        <Route path="/overview/customers" element={<CustomersView />} />
                         {/* Add other pages here later */}
                         {/* <Route path="payments" element={<PaymentsView />} /> */}
                     </Route>

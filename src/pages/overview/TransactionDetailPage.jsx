@@ -1,7 +1,7 @@
 import React from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
-import { useOverview } from "../features/dashboard/hooks/useOverview";
+import { useOverview } from "../../features/dashboard/hooks/useOverview";
 
 const STATUS_STYLES = {
   Settled: "text-green-700 bg-green-50 border border-green-100",

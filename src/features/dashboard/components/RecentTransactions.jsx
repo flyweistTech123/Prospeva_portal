@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
+import TransactionDetailModal from "../../transactions/TransactionDetailModal"; // 👈 add
 
 const STATUS_STYLES = {
   Settled: "text-green-600 bg-green-50",
@@ -12,6 +13,7 @@ const STATUS_STYLES = {
 const RecentTransactions = ({ transactions = [], loading }) => {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All");
+  const [active, setActive] = useState(null);          // 👈 add: tx in modal
   const navigate = useNavigate();
 
   const filtered = useMemo(() => {
@@ -37,13 +39,11 @@ const RecentTransactions = ({ transactions = [], loading }) => {
           </div>
           <Skeleton width={60} height={14} />
         </div>
-
         <div className="flex flex-wrap gap-3 mb-6">
           <Skeleton width={180} height={36} borderRadius={8} />
           <Skeleton width={130} height={36} borderRadius={8} />
           <Skeleton width={130} height={36} borderRadius={8} />
         </div>
-
         <div className="space-y-4">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex items-center gap-4">
@@ -56,7 +56,6 @@ const RecentTransactions = ({ transactions = [], loading }) => {
             </div>
           ))}
         </div>
-
         <div className="flex items-center justify-between mt-6">
           <Skeleton width={180} height={14} />
           <Skeleton width={180} height={28} />
@@ -66,102 +65,112 @@ const RecentTransactions = ({ transactions = [], loading }) => {
   }
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 h-full">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <p className="text-xs font-bold text-green-600 uppercase tracking-widest">
-            Activity
-          </p>
-          <h2 className="text-2xl font-normal text-slate-800">Recent transactions</h2>
+    <>
+      <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 h-full">
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <p className="text-xs font-bold text-green-600 uppercase tracking-widest">
+              Activity
+            </p>
+            <h2 className="text-2xl font-normal text-slate-800">Recent transactions</h2>
+          </div>
+      
+<Link to="/overview/transactions" className="text-sm text-[#0a4bcc] font-medium hover:underline">
+  View all transactions →
+</Link>
         </div>
-        <a href="/transactions" className="text-sm text-[#0a4bcc] font-medium hover:underline">
-          View all
-        </a>
-      </div>
 
-      <div className="flex flex-wrap gap-3 mb-6">
-        <input
-          type="text"
-          placeholder="Search records"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#0a4bcc]"
-        />
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-600 focus:outline-none"
-        >
-          <option value="All">Status: All</option>
-          <option value="Settled">Settled</option>
-          <option value="Pending">Pending</option>
-        </select>
-        <button className="px-3 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
-          Export filtered
-        </button>
-      </div>
+        <div className="flex flex-wrap gap-3 mb-6">
+          <input
+            type="text"
+            placeholder="Search records"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#0a4bcc]"
+          />
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            className="px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-600 focus:outline-none"
+          >
+            <option value="All">Status: All</option>
+            <option value="Settled">Settled</option>
+            <option value="Pending">Pending</option>
+          </select>
+          <button className="px-3 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
+            Export filtered
+          </button>
+        </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-slate-200 text-sm text-slate-500">
-              <th className="p-3 w-10"><input type="checkbox" className="rounded" /></th>
-              <th className="p-3 font-semibold">Name</th>
-              <th className="p-3 font-semibold">Description</th>
-              <th className="p-3 font-semibold">Amount</th>
-              <th className="p-3 font-semibold">Status</th>
-              <th className="p-3 font-semibold">Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="p-6 text-center text-sm text-slate-500">
-                  No matching transactions.
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 text-sm text-slate-500">
+                <th className="p-3 w-10"><input type="checkbox" className="rounded" /></th>
+                <th className="p-3 font-semibold">Name</th>
+                <th className="p-3 font-semibold">Description</th>
+                <th className="p-3 font-semibold">Amount</th>
+                <th className="p-3 font-semibold">Status</th>
+                <th className="p-3 font-semibold">Details</th>
               </tr>
-            ) : (
-              filtered.map((tx) => {
-                const sign = tx.direction === "Credit" ? "+" : "-";
-                const statusClass = STATUS_STYLES[tx.status] || "text-slate-600 bg-slate-100";
-                return (
-                  <tr key={tx._id || tx.reference} className="border-b border-slate-100 hover:bg-slate-50">
-                    <td className="p-3"><input type="checkbox" className="rounded" /></td>
-                    <td className="p-3 text-sm text-slate-700">{tx.counterpartyName}</td>
-                    <td className="p-3 text-sm text-slate-500">{tx.description}</td>
-                    <td className="p-3 text-sm font-medium text-slate-700">
-                      {sign}{Number(tx.amount).toFixed(2)} {tx.currency}
-                    </td>
-                    <td className="p-3">
-                      <span className={`px-2.5 py-1 text-xs font-semibold rounded-md ${statusClass}`}>
-                        {tx.status}
-                      </span>
-                    </td>
-                    <td
-                      className="p-3 text-sm text-[#0a4bcc] cursor-pointer hover:underline"
-                      onClick={() => navigate(`/transactions/${tx.reference}`)}
-                    >
-                      View
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="p-6 text-center text-sm text-slate-500">
+                    No matching transactions.
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((tx) => {
+                  const sign = tx.direction === "Credit" ? "+" : "-";
+                  const statusClass = STATUS_STYLES[tx.status] || "text-slate-600 bg-slate-100";
+                  return (
+                    <tr key={tx._id || tx.reference} className="border-b border-slate-100 hover:bg-slate-50">
+                      <td className="p-3"><input type="checkbox" className="rounded" /></td>
+                      <td className="p-3 text-sm text-slate-700">{tx.counterpartyName}</td>
+                      <td className="p-3 text-sm text-slate-500">{tx.description}</td>
+                      <td className="p-3 text-sm font-medium text-slate-700">
+                        {sign}{Number(tx.amount).toFixed(2)} {tx.currency}
+                      </td>
+                      <td className="p-3">
+                        <span className={`px-2.5 py-1 text-xs font-semibold rounded-md ${statusClass}`}>
+                          {tx.status}
+                        </span>
+                      </td>
+                      <td
+                        className="p-3 text-sm text-[#0a4bcc] cursor-pointer hover:underline"
+                        onClick={() => setActive(tx)}                // 👈 changed
+                      >
+                        View
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
 
-      <div className="flex items-center justify-between mt-6 text-sm text-slate-500">
-        <p>{filtered.length} matching transaction{filtered.length === 1 ? "" : "s"}</p>
-        <div className="flex items-center gap-2">
-          <span>Rows</span>
-          <select className="border border-slate-200 rounded px-2 py-1"><option>5</option></select>
-          <button className="px-3 py-1 border border-slate-200 rounded text-slate-400">Previous</button>
-          <span>Page 1 of 1</span>
-          <button className="px-3 py-1 border border-slate-200 rounded text-slate-400">Next</button>
+        <div className="flex items-center justify-between mt-6 text-sm text-slate-500">
+          <p>{filtered.length} matching transaction{filtered.length === 1 ? "" : "s"}</p>
+          <div className="flex items-center gap-2">
+            <span>Rows</span>
+            <select className="border border-slate-200 rounded px-2 py-1"><option>5</option></select>
+            <button className="px-3 py-1 border border-slate-200 rounded text-slate-400">Previous</button>
+            <span>Page 1 of 1</span>
+            <button className="px-3 py-1 border border-slate-200 rounded text-slate-400">Next</button>
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* 👇 modal */}
+      <TransactionDetailModal
+        isOpen={!!active}
+        onClose={() => setActive(null)}
+        transaction={active}
+      />
+    </>
   );
 };
 

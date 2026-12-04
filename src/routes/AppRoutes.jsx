@@ -24,6 +24,9 @@ import ConnectivityView from '../features/connectivity/ConnectivityView';
 import DeveloperApiView from '../features/developer/DeveloperApiView';
 import SupportView from '../features/support/SupportView';
 import ProspevaAIView from '../features/ai/ProspevaAIView';
+import SmartRoutePage from '../pages/smartRoutePage';
+import TransactionDetailPage from '../pages/TransactionDetailPage'
+
 const AppRoutes = () => {
     return (
         <>
@@ -59,6 +62,11 @@ const AppRoutes = () => {
                         <Route path="developer-api" element={<DeveloperApiView />} />
                         <Route path="support" element={<SupportView />} />
                         <Route path="prospeva-ai" element={<ProspevaAIView />} />
+
+                          <Route path="/overview/smart-route-view" element={<SmartRoutePage/>} /> 
+                         
+                          <Route path="/overview/transactions" element={<TransactionDetailPage />} />
+<Route path="/overview/transactions/:reference" element={<TransactionDetailPage/>} />
                         {/* Add other pages here later */}
                         {/* <Route path="payments" element={<PaymentsView />} /> */}
                     </Route>

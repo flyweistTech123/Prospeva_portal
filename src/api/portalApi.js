@@ -42,3 +42,7 @@ export async function fetchOverview() {
   const json = await request("/api/v1/vendor/portal/overview");
   return json.data;
 }
+export async function fetchSmartRoute() {
+  const json = await request("/api/v1/vendor/financial/smartRoute");
+  return json.data;
+}

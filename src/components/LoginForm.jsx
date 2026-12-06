@@ -6,8 +6,8 @@ import { loginVendor } from '../features/auth/authSlice';
 
 const LoginForm = () => {
     // Pre-filled with your QA test credentials
-    const [email, setEmail] = useState('qa.vendor.businessportal@prospeva.test');
-    const [password, setPassword] = useState('Prospeva#2026');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
 
     const dispatch = useAppDispatch();
@@ -41,15 +41,7 @@ const LoginForm = () => {
                     Use the Prospeva credentials you created on mobile or web.
                 </p>
 
-                <div className="bg-[#fffbeb] border border-[#fef3c7] rounded-lg p-4 mb-6 flex gap-3 items-start">
-                    <svg className="w-5 h-5 text-[#d97706] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                    <div>
-                        <p className="text-sm font-semibold text-[#92400e]">Connected sign-in</p>
-                        <p className="text-xs text-[#b45309]">Dashboard content is still sample data until its business APIs are connected.</p>
-                    </div>
-                </div>
+                
 
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div>

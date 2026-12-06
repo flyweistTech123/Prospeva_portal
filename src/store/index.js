@@ -4,11 +4,17 @@ import authReducer from '../features/auth/authSlice';
 import dashboardReducer from '../features/dashboard/dashboardSlice';
 import financialsReducer from '../features/financials/financialsSlice';
 import billingReducer from '../features/payments/billing/billingSlice';
+import paylinkReducer from '../features/paylink/paylinkSlice';
+import approvalsReducer from '../features/approvals/approvalsSlice';
+import peopleReducer from '../features/people/peopleSlice';
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     dashboard: dashboardReducer,
     financials: financialsReducer,
     paymentAndBilling: billingReducer,
+    paylink: paylinkReducer,
+    approvals: approvalsReducer,
+    people: peopleReducer,
   },
 });

@@ -2,11 +2,12 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Skeleton from "react-loading-skeleton";
 import ModuleSearch from "../../components/shared/ModuleSearch";
-import Modal from "../../components/UI/Modal";
+
 import { useFinancialOverview } from "./hooks/useFinancialOverview";
 import { formatMoney, formatCompact } from "./financialFormatters";
 import { fetchFinancialModuleRecords, fetchFinancialModuleSummary } from "./financialsSlice";
 import MoveFundsModal from "./MoveFundsModal";
+import Modal from "../../components/ui/Modal";
 
 // Updated StatCard to accept onClick
 const StatCard = ({ title, value, sub, icon, loading, onClick }) => (

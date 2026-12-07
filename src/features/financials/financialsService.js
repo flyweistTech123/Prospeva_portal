@@ -32,3 +32,27 @@ export async function fetchMoveFundsOptions() {
   const response = await request("/vendor/financial/moveFunds/options");
   return response.data;
 }
+
+export async function reviewFundsTransfer(workflow, payload) {
+  const endpoint =
+    workflow === "withdrawFunds"
+      ? "/vendor/financial/withdrawFunds/review"
+      : "/vendor/financial/moveFunds/review";
+  const response = await request(endpoint, {
+    method: "POST",
+    body: payload,
+  });
+  return response.data;
+}
+
+export async function submitFundsTransfer(workflow, payload) {
+  const endpoint =
+    workflow === "withdrawFunds"
+      ? "/vendor/financial/withdrawFunds"
+      : "/vendor/financial/moveFunds";
+  const response = await request(endpoint, {
+    method: "POST",
+    body: payload,
+  });
+  return response.data;
+}

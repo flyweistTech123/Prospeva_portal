@@ -5,11 +5,11 @@ import ModuleSearch from "../../components/shared/ModuleSearch";
 import Modal from "../../components/ui/Modal"; 
 import { 
   fetchPeopleOverview, fetchCustomers, createCustomer, 
-  fetchWallets, fetchAuditLog, fetchCustomerDetails 
+  fetchWallets, fetchAuditLog, fetchCustomerDetails, fetchPeopleRecords
 } from "./peopleSlice";
 import { 
   selectPeopleOverview, selectCustomers, selectWallets, 
-  selectAuditLog, selectPeopleActionStatus, selectSelectedCustomer 
+  selectAuditLog, selectPeopleActionStatus, selectSelectedCustomer, selectPeopleRecords
 } from "./peopleSelectors";
 
 const PeopleAccountsView = () => {
@@ -20,6 +20,7 @@ const PeopleAccountsView = () => {
   const audit = useSelector(selectAuditLog);
   const actionStatus = useSelector(selectPeopleActionStatus);
   const selectedCustomer = useSelector(selectSelectedCustomer);
+  const peopleRecords = useSelector(selectPeopleRecords);
 
   const [activeTab, setActiveTab] = useState("Directory");
   const [searchTerm, setSearchTerm] = useState("");
@@ -38,6 +39,9 @@ const PeopleAccountsView = () => {
 
   // Tab-based Fetching
   useEffect(() => {
+    if (activeTab === "Staff" && peopleRecords.status === "idle") {
+      dispatch(fetchPeopleRecords());
+    }
     if (activeTab === "Directory" && customers.status === "idle") {
       dispatch(fetchCustomers({ search: searchTerm, status: "All" }));
     }
@@ -47,7 +51,7 @@ const PeopleAccountsView = () => {
     if (activeTab === "Audit" && audit.status === "idle") {
       dispatch(fetchAuditLog({ page: 1, limit: 20 }));
     }
-  }, [activeTab, dispatch, customers.status, wallets.status, audit.status, searchTerm]);
+  }, [activeTab, dispatch, customers.status, wallets.status, audit.status, searchTerm, peopleRecords.status]);
 
   // Handle Customer Click (Open Modal)
   const handleCustomerClick = (customerId) => {
@@ -201,6 +205,49 @@ const PeopleAccountsView = () => {
               ))
             )}
           </div>
+        </div>
+      )}
+
+      {activeTab === "Staff" && (
+        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+          <div className="mb-6">
+            <p className="text-xs font-bold text-green-600 uppercase tracking-widest mb-1">Workspace access</p>
+            <h2 className="text-xl font-normal text-slate-800">Staff and account records</h2>
+          </div>
+          {peopleRecords.status === "pending" && !peopleRecords.data ? <Skeleton height={220} /> :
+            peopleRecords.status === "rejected" ? (
+              <div className="flex items-center justify-between gap-4 py-6">
+                <p role="alert" className="text-sm text-red-600">{peopleRecords.error?.message || "Unable to load staff records."}</p>
+                <button onClick={() => dispatch(fetchPeopleRecords())} className="text-sm font-medium text-[#0a4bcc]">Retry</button>
+              </div>
+            ) : (peopleRecords.data?.docs || []).length === 0 ? (
+              <p className="py-8 text-center text-sm text-slate-500">No staff records found.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                      <th className="p-3 font-semibold">Reference</th>
+                      <th className="p-3 font-semibold">Name</th>
+                      <th className="p-3 font-semibold">Role</th>
+                      <th className="p-3 font-semibold">Status</th>
+                      <th className="p-3 font-semibold">MFA</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {peopleRecords.data.docs.map((record) => (
+                      <tr key={record._id} className="border-t border-slate-100">
+                        <td className="p-3 text-xs font-mono text-slate-500">{record.reference}</td>
+                        <td className="p-3"><p className="text-sm font-medium text-slate-800">{record.title}</p><p className="text-xs text-slate-500">{record.columns?.email || record.subtitle}</p></td>
+                        <td className="p-3 text-sm text-slate-700">{record.columns?.role || record.subtitle}</td>
+                        <td className="p-3"><span className="px-2.5 py-1 text-xs rounded-md bg-slate-100 text-slate-700">{record.status}</span></td>
+                        <td className="p-3 text-sm">{record.columns?.mfaVerified ? <span className="text-green-700">Verified</span> : <span className="text-amber-700">Required</span>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
         </div>
       )}
 

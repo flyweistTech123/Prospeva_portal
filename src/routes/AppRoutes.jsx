@@ -29,6 +29,7 @@ import TransactionDetailPage from '../pages/overview/TransactionDetailPage'
 import CatalogPayLinksView from '../pages/overview/CatalogPayLinksView';
 import SettlementsView from '../pages/overview/SettlementsView';
 import CustomersView from '../pages/overview/CustomersView';
+import TransactionsView from '../features/transactions/TransactionsView';
 
 const AppRoutes = () => {
     return (
@@ -68,8 +69,8 @@ const AppRoutes = () => {
 
                         <Route path="/overview/smart-route-view" element={<SmartRoutePage />} />
 
-                        <Route path="/overview/transactions" element={<TransactionDetailPage />} />
-                        <Route path="/overview/transactions/:reference" element={<TransactionDetailPage />} />
+                        <Route path="/overview/transactions" element={<TransactionsView />} />
+                        <Route path="/overview/transactions/:transactionId" element={<TransactionDetailPage />} />
                         <Route path="/overview/catalog-paylinks" element={<CatalogPayLinksView />} />
                         <Route path="/overview/settlements" element={<SettlementsView />} />
                         <Route path="/overview/customers" element={<CustomersView />} />

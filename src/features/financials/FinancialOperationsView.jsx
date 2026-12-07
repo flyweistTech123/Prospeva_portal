@@ -1,9 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import Skeleton from "react-loading-skeleton";
 import ModuleSearch from "../../components/shared/ModuleSearch";
 import Modal from "../../components/UI/Modal";
 import { useFinancialOverview } from "./hooks/useFinancialOverview";
 import { formatMoney, formatCompact } from "./financialFormatters";
+import { fetchFinancialModuleRecords, fetchFinancialModuleSummary } from "./financialsSlice";
+import MoveFundsModal from "./MoveFundsModal";
 
 // Updated StatCard to accept onClick
 const StatCard = ({ title, value, sub, icon, loading, onClick }) => (
@@ -39,10 +42,18 @@ const StatCard = ({ title, value, sub, icon, loading, onClick }) => (
 );
 
 const FinancialOperationsView = () => {
+  const dispatch = useDispatch();
+  const moduleSummary = useSelector((state) => state.financials.moduleSummary);
+  const moduleRecords = useSelector((state) => state.financials.moduleRecords);
   const { data, loading, error, refetch } = useFinancialOverview();
   
   // Single state to manage which modal is currently open
   const [activeModal, setActiveModal] = useState(null);
+
+  useEffect(() => {
+    if (moduleSummary.status === "idle") dispatch(fetchFinancialModuleSummary());
+    if (moduleRecords.status === "idle") dispatch(fetchFinancialModuleRecords());
+  }, [dispatch, moduleSummary.status, moduleRecords.status]);
 
   if (error) {
     return (
@@ -64,7 +75,14 @@ const FinancialOperationsView = () => {
   const mm = data?.mobileMoneySettlement || {};
   const forecast = data?.fourteenDayForecast || {};
   const summary = data?.summary || {};
-  const rails = data?.railEconomics || [];
+  const portalRails = (moduleRecords.data?.docs || []).map((record) => ({
+    key: record.reference || record._id,
+    label: record.title,
+    feePercent: record.columns?.feePercent,
+    settlementEstimate: record.columns?.settlementEstimate,
+    status: record.status,
+  }));
+  const rails = portalRails.length ? portalRails : data?.railEconomics || [];
   const pending = data?.pendingSettlements || [];
 
   const series = forecast.series || [];
@@ -81,10 +99,10 @@ const FinancialOperationsView = () => {
             Financial Operations Center
           </p>
           <h1 className="text-3xl font-normal text-slate-800 mb-2">
-            {loading ? <Skeleton width={400} height={32} /> : data?.heading}
+            {loading ? <Skeleton width={400} height={32} /> : moduleSummary.data?.title || data?.heading}
           </h1>
           <p className="text-sm text-slate-500 max-w-2xl">
-            Live balances, settlement positions, and rail economics for your workspace.
+            {moduleSummary.data?.subtitle || "Live balances, settlement positions, and rail economics for your workspace."}
           </p>
         </div>
         <button
@@ -97,6 +115,28 @@ const FinancialOperationsView = () => {
           Move funds
         </button>
       </div>
+
+      {moduleSummary.data?.metrics?.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          {moduleSummary.data.metrics.map((metric) => (
+            <div key={metric.label} className="bg-white border border-slate-200 rounded-xl px-4 py-3">
+              <p className="text-xs text-slate-500">{metric.label}</p>
+              <p className="text-lg font-semibold text-slate-800 mt-1">{metric.value}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {moduleRecords.error && (
+        <p role="alert" className="text-sm text-red-600 mb-4">
+          Could not load rail records: {moduleRecords.error.message}
+        </p>
+      )}
+      {moduleSummary.error && (
+        <p role="alert" className="text-sm text-red-600 mb-4">
+          Could not load financial module details: {moduleSummary.error.message}
+        </p>
+      )}
 
       {/* Top Stat Cards - Now Clickable */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
@@ -289,17 +329,9 @@ const FinancialOperationsView = () => {
 
       {/* --- MODALS --- */}
 
-      {/* 1. Move Funds Modal */}
-      <Modal
-        isOpen={activeModal === "moveFunds"}
-        onClose={() => setActiveModal(null)}
-        title="Move Funds"
-        subtitle="Transfer money between your accounts"
-      >
-        <div className="py-6 text-center text-slate-500">
-          <p>Move funds form goes here.</p>
-        </div>
-      </Modal>
+      {activeModal === "moveFunds" && (
+        <MoveFundsModal isOpen onClose={() => setActiveModal(null)} />
+      )}
 
       {/* 2. Prospeva LRD Wallet Modal */}
       <Modal

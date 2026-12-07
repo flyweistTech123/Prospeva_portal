@@ -16,6 +16,15 @@ export const fetchPeopleOverview = createAsyncThunk("people/fetchOverview", asyn
   }
 });
 
+export const fetchPeopleRecords = createAsyncThunk("people/fetchPeopleRecords", async (_, { rejectWithValue }) => {
+  try {
+    const response = await request("/vendor/portal/module/peopleAccounts/records");
+    return response.data;
+  } catch (error) {
+    return rejectWithValue(toApiError(error, "Failed to load people records."));
+  }
+});
+
 export const fetchCustomers = createAsyncThunk("people/fetchCustomers", async ({ search = "", status = "All", page = 1, limit = 20 }, { rejectWithValue }) => {
   try {
     const params = new URLSearchParams({ search, status, page, limit });
@@ -145,6 +154,7 @@ const peopleSlice = createSlice({
   name: "people",
   initialState: {
     overview: createRequestState(),
+    peopleRecords: createRequestState(),
     customers: createRequestState(),
     selectedCustomer: createRequestState(), // 👈 ADDED: State for the modal
     wallets: createRequestState(),
@@ -162,6 +172,10 @@ const peopleSlice = createSlice({
       // Overview
       .addCase(fetchPeopleOverview.pending, (state) => { state.overview.status = "pending"; })
       .addCase(fetchPeopleOverview.fulfilled, (state, action) => { state.overview.data = action.payload; state.overview.status = "fulfilled"; })
+
+      .addCase(fetchPeopleRecords.pending, (state) => { state.peopleRecords.status = "pending"; state.peopleRecords.error = null; })
+      .addCase(fetchPeopleRecords.fulfilled, (state, action) => { state.peopleRecords.data = action.payload; state.peopleRecords.status = "fulfilled"; })
+      .addCase(fetchPeopleRecords.rejected, (state, action) => { state.peopleRecords.status = "rejected"; state.peopleRecords.error = action.payload; })
       
       // Customers List
       .addCase(fetchCustomers.pending, (state) => { state.customers.status = "pending"; })
@@ -193,6 +207,7 @@ const peopleSlice = createSlice({
       .addCase(logout, () => {
         return { 
           overview: createRequestState(), 
+          peopleRecords: createRequestState(),
           customers: createRequestState(), 
           selectedCustomer: createRequestState(), 
           wallets: createRequestState(), 

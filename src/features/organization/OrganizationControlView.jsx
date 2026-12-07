@@ -6,6 +6,7 @@ import ModuleSearch from "../../components/shared/ModuleSearch";
 import Modal from "../../components/ui/Modal";
 import {
   fetchOrgOverview,
+  fetchOrganizationControlRecords,
   fetchStaff,
   fetchStaffDetails,
   fetchHierarchy,
@@ -13,6 +14,7 @@ import {
   fetchRoleLimits,
   fetchTransactionPolicy,
   fetchLocations,
+  fetchLocationRecords,
   fetchSessions,
   inviteStaff,
   resendInvite,
@@ -27,12 +29,17 @@ import {
   createLocation,
   updateLocation,
   deleteLocation,
+  createLocationRecord,
+  updateLocationRecord,
+  deleteLocationRecord,
   revokeSession,
   revokeOtherSessions,
+  toggleOrganizationControl,
   clearStaffDetails,
 } from "./organizationSlice";
 import {
   selectOrgOverview,
+  selectOrgControlRecords,
   selectStaff,
   selectStaffDetails,
   selectOrgHierarchy,
@@ -40,6 +47,7 @@ import {
   selectRoleLimits,
   selectOrgTransactionPolicy,
   selectLocations,
+  selectLocationRecords,
   selectSessions,
   selectOrgActionStatus,
 } from "./organizationSelectors";
@@ -54,6 +62,8 @@ const statusStyles = {
 const OrganizationControlView = () => {
   const dispatch = useDispatch();
   const overview = useSelector(selectOrgOverview);
+  const controlRecords = useSelector(selectOrgControlRecords);
+  const controlActionStatus = useSelector((state) => state.organization.controlActionStatus);
   const staff = useSelector(selectStaff);
   const staffDetails = useSelector(selectStaffDetails);
   const hierarchy = useSelector(selectOrgHierarchy);
@@ -61,6 +71,8 @@ const OrganizationControlView = () => {
   const roleLimits = useSelector(selectRoleLimits);
   const transactionPolicy = useSelector(selectOrgTransactionPolicy);
   const locations = useSelector(selectLocations);
+  const locationRecords = useSelector(selectLocationRecords);
+  const locationRecordActionStatus = useSelector((state) => state.organization.locationRecordActionStatus);
   const sessions = useSelector(selectSessions);
   const actionStatus = useSelector(selectOrgActionStatus);
 
@@ -70,8 +82,11 @@ const OrganizationControlView = () => {
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [editingLocation, setEditingLocation] = useState(null);
+  const [isLocationRecordModalOpen, setIsLocationRecordModalOpen] = useState(false);
+  const [editingLocationRecord, setEditingLocationRecord] = useState(null);
   const [inviteForm, setInviteForm] = useState({ name: "", email: "", role: "Viewer" });
   const [locationForm, setLocationForm] = useState({ name: "", address: "" });
+  const [locationRecordForm, setLocationRecordForm] = useState({ title: "", subtitle: "" });
   const [responsibilities, setResponsibilities] = useState("");
   const [delegationForm, setDelegationForm] = useState({ delegateToId: "", endsAt: "", scope: "approvals" });
   const [roleEdit, setRoleEdit] = useState({ role: "", locationId: "", reason: "" });
@@ -82,7 +97,8 @@ const OrganizationControlView = () => {
   useEffect(() => {
     if (overview.status === "idle") dispatch(fetchOrgOverview());
     if (staff.status === "idle") dispatch(fetchStaff());
-  }, [dispatch, overview.status, staff.status]);
+    if (controlRecords.status === "idle") dispatch(fetchOrganizationControlRecords());
+  }, [dispatch, overview.status, staff.status, controlRecords.status]);
 
   useEffect(() => {
     if (activeTab === "Staff" && staff.status === "idle") dispatch(fetchStaff());
@@ -93,8 +109,9 @@ const OrganizationControlView = () => {
       if (transactionPolicy.status === "idle") dispatch(fetchTransactionPolicy());
     }
     if (activeTab === "Locations" && locations.status === "idle") dispatch(fetchLocations());
+    if (activeTab === "Locations" && locationRecords.status === "idle") dispatch(fetchLocationRecords());
     if (activeTab === "Sessions" && sessions.status === "idle") dispatch(fetchSessions());
-  }, [activeTab, dispatch, hierarchy.status, roles.status, roleLimits.status, transactionPolicy.status, locations.status, sessions.status, staff.status]);
+  }, [activeTab, dispatch, hierarchy.status, roles.status, roleLimits.status, transactionPolicy.status, locations.status, locationRecords.status, sessions.status, staff.status]);
 
   const data = overview.data || {};
   const staffList = useMemo(() => staff.data?.docs || [], [staff.data]);
@@ -147,6 +164,22 @@ const OrganizationControlView = () => {
     });
   };
 
+  const openLocationRecord = (record = null) => {
+    setEditingLocationRecord(record);
+    setLocationRecordForm(record ? { title: record.title, subtitle: record.subtitle || "" } : { title: "", subtitle: "" });
+    setIsLocationRecordModalOpen(true);
+  };
+
+  const saveLocationRecord = () => {
+    const payload = { title: locationRecordForm.title.trim(), subtitle: locationRecordForm.subtitle.trim() };
+    const action = editingLocationRecord
+      ? updateLocationRecord({ id: editingLocationRecord._id, data: payload })
+      : createLocationRecord(payload);
+    dispatch(action).then((result) => {
+      if (!result.error) setIsLocationRecordModalOpen(false);
+    });
+  };
+
   const runStaffAction = (action, reason) => {
     dispatch(actionStaff({ id: activeStaffId, action, body: { reason } })).then((result) => {
       if (!result.error) dispatch(fetchStaffDetails(activeStaffId));
@@ -196,6 +229,36 @@ const OrganizationControlView = () => {
             </div>
           ))}
       </div>
+
+      <section className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 mb-6">
+        <div className="mb-4">
+          <p className="text-xs font-bold text-green-600 uppercase tracking-widest mb-1">Workspace safeguards</p>
+          <h2 className="text-lg font-semibold text-slate-800">Organization controls</h2>
+        </div>
+        {controlRecords.status === "pending" && !controlRecords.data ? <Skeleton height={150} /> :
+          controlRecords.error ? (
+            <div className="flex items-center justify-between gap-4">
+              <p role="alert" className="text-sm text-red-600">{controlRecords.error.message}</p>
+              <button onClick={() => dispatch(fetchOrganizationControlRecords())} className="text-sm font-medium text-[#0a4bcc]">Retry</button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {(controlRecords.data?.docs || []).map((control) => (
+                <label key={control._id} className="flex items-center justify-between gap-4 border border-slate-200 rounded-lg p-4">
+                  <span><span className="block text-sm font-medium text-slate-800">{control.title}</span><span className="block text-xs text-slate-500 mt-1">{control.subtitle}</span></span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(control.enabled)}
+                    disabled={controlActionStatus === "pending"}
+                    onChange={(event) => dispatch(toggleOrganizationControl({ id: control._id, enabled: event.target.checked }))}
+                    className="h-4 w-4 shrink-0"
+                    aria-label={`${control.enabled ? "Disable" : "Enable"} ${control.title}`}
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+      </section>
 
       <div className="flex overflow-x-auto bg-white border border-slate-200 rounded-xl p-1 mb-6 shadow-sm hide-scrollbar">
         {["Staff", "Roles & limits", "Locations", "Sessions"].map((tab) => (
@@ -261,18 +324,36 @@ const OrganizationControlView = () => {
       )}
 
       {activeTab === "Locations" && (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
-          <div className="flex justify-between items-center mb-6"><h2 className="text-xl text-slate-800">Locations</h2><button onClick={() => openLocation()} className="px-4 py-2 bg-[#0a4bcc] text-white rounded-lg text-sm font-medium">Add location</button></div>
-          {locations.status === "pending" ? <Skeleton height={200}/> : (locations.data || []).length === 0 ? <p className="py-10 text-center text-sm text-slate-500">No locations added.</p> : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {(locations.data || []).map((location) => (
-                <div key={location.id} className="border border-slate-200 rounded-xl p-5">
-                  <p className="text-sm font-semibold text-slate-800">{location.name}</p><p className="text-xs text-slate-500 mt-1">{location.address || "No address"}</p>
-                  <div className="flex justify-between items-center mt-5"><span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-1 rounded">{location.status}</span><div className="flex gap-2"><button onClick={() => openLocation(location)} className="text-xs text-[#0a4bcc] font-medium">Edit</button><button onClick={() => dispatch(deleteLocation(location.id))} className="text-xs text-red-600 font-medium">Remove</button></div></div>
+        <div className="space-y-6">
+          <section className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+            <div className="flex justify-between items-center mb-6"><div><p className="text-xs font-bold text-green-600 uppercase tracking-widest mb-1">Organization</p><h2 className="text-xl text-slate-800">Operating locations</h2></div><button onClick={() => openLocation()} className="px-4 py-2 bg-[#0a4bcc] text-white rounded-lg text-sm font-medium">Add location</button></div>
+            {locations.status === "pending" ? <Skeleton height={200}/> : (locations.data || []).length === 0 ? <p className="py-10 text-center text-sm text-slate-500">No locations added.</p> : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {(locations.data || []).map((location) => (
+                  <div key={location.id} className="border border-slate-200 rounded-xl p-5">
+                    <p className="text-sm font-semibold text-slate-800">{location.name}</p><p className="text-xs text-slate-500 mt-1">{location.address || "No address"}</p>
+                    <div className="flex justify-between items-center mt-5"><span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-1 rounded">{location.status}</span><div className="flex gap-2"><button onClick={() => openLocation(location)} className="text-xs text-[#0a4bcc] font-medium">Edit</button><button onClick={() => dispatch(deleteLocation(location.id))} className="text-xs text-red-600 font-medium">Remove</button></div></div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+            <div className="flex justify-between items-center mb-6"><div><p className="text-xs font-bold text-green-600 uppercase tracking-widest mb-1">Portal module records</p><h2 className="text-xl text-slate-800">Location records</h2></div><button onClick={() => openLocationRecord()} className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-medium">Add record</button></div>
+            {locationRecords.status === "pending" && !locationRecords.data ? <Skeleton height={160}/> :
+              locationRecords.status === "rejected" ? <div className="flex items-center justify-between gap-4"><p role="alert" className="text-sm text-red-600">{locationRecords.error?.message}</p><button onClick={() => dispatch(fetchLocationRecords())} className="text-sm text-[#0a4bcc]">Retry</button></div> :
+              (locationRecords.data?.docs || []).length === 0 ? <p className="py-8 text-center text-sm text-slate-500">No location records found.</p> : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {locationRecords.data.docs.map((record) => (
+                    <div key={record._id} className="border border-slate-200 rounded-xl p-5">
+                      <p className="text-sm font-semibold text-slate-800">{record.title}</p><p className="text-xs text-slate-500 mt-1">{record.subtitle || "No details"}</p>
+                      <div className="flex justify-between items-center mt-5"><span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-1 rounded">{record.status}</span><div className="flex gap-3"><button onClick={() => openLocationRecord(record)} className="text-xs text-[#0a4bcc] font-medium">Edit</button><button onClick={() => dispatch(deleteLocationRecord(record._id))} disabled={locationRecordActionStatus === "pending"} className="text-xs text-red-600 font-medium disabled:opacity-50">Delete</button></div></div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
+              )}
+          </section>
         </div>
       )}
 
@@ -348,6 +429,17 @@ const OrganizationControlView = () => {
       <Modal isOpen={isLocationModalOpen} onClose={() => setIsLocationModalOpen(false)} title={editingLocation ? "Edit location" : "Add location"} maxWidth="max-w-lg">
         <div className="space-y-4"><label className="block"><span className="text-sm text-slate-700">Location name</span><input value={locationForm.name} onChange={(e) => setLocationForm({...locationForm, name: e.target.value})} placeholder="Duala Branch" className="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-lg" /></label><label className="block"><span className="text-sm text-slate-700">Address</span><input value={locationForm.address} onChange={(e) => setLocationForm({...locationForm, address: e.target.value})} placeholder="Duala Market" className="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-lg" /></label></div>
         <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-200"><button onClick={() => setIsLocationModalOpen(false)} className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm">Cancel</button><button onClick={saveLocation} disabled={!locationForm.name.trim()} className="px-4 py-2 bg-[#0a4bcc] text-white rounded-lg text-sm disabled:opacity-50">Save location</button></div>
+      </Modal>
+
+      <Modal isOpen={isLocationRecordModalOpen} onClose={() => setIsLocationRecordModalOpen(false)} title={editingLocationRecord ? "Edit location record" : "Add location record"} maxWidth="max-w-lg">
+        <div className="space-y-4">
+          <label className="block"><span className="text-sm text-slate-700">Title</span><input value={locationRecordForm.title} onChange={(event) => setLocationRecordForm({...locationRecordForm, title: event.target.value})} placeholder="Pop-up Branch" className="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-lg" /></label>
+          <label className="block"><span className="text-sm text-slate-700">Subtitle</span><input value={locationRecordForm.subtitle} onChange={(event) => setLocationRecordForm({...locationRecordForm, subtitle: event.target.value})} placeholder="Temporary campus" className="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-lg" /></label>
+        </div>
+        <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-200">
+          <button onClick={() => setIsLocationRecordModalOpen(false)} className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm">Cancel</button>
+          <button onClick={saveLocationRecord} disabled={!locationRecordForm.title.trim() || locationRecordActionStatus === "pending"} className="px-4 py-2 bg-[#0a4bcc] text-white rounded-lg text-sm disabled:opacity-50">{locationRecordActionStatus === "pending" ? "Saving..." : "Save record"}</button>
+        </div>
       </Modal>
     </div>
   );

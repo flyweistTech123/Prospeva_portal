@@ -1,8 +1,10 @@
 // src/features/smartRoute/SmartRoutePage.jsx
-import React from "react";
+import React, { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
 import { useSmartRoute } from "../../features/dashboard/hooks/useSmartRoute";
+import { quoteSmartRoute } from "../../features/financials/financialsSlice";
 
 const STATUS_STYLES = {
   READY: "bg-green-100 text-green-700",
@@ -18,7 +20,11 @@ const AVAILABILITY_STYLES = {
 };
 
 const SmartRoutePage = () => {
+  const dispatch = useDispatch();
+  const quoteState = useSelector((state) => state.financials.smartRouteQuote);
   const { data, loading, error, refetch } = useSmartRoute();
+  const [amount, setAmount] = useState("");
+  const [currency, setCurrency] = useState("USD");
 
   if (loading) {
     return (
@@ -54,7 +60,7 @@ const SmartRoutePage = () => {
     <div className="max-w-[1000px] mx-auto pb-16">
       {/* Back link */}
       <Link
-        to="/dashboard"
+        to="/overview"
         className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-[#0a4bcc] mb-6"
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,6 +106,85 @@ const SmartRoutePage = () => {
             ))}
           </div>
         </div>
+      )}
+
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          dispatch(quoteSmartRoute({ amount: Number(amount), currency }));
+        }}
+        className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 mb-6"
+      >
+        <div className="flex flex-col md:flex-row md:items-end gap-3">
+          <label className="flex-1 text-sm font-medium text-slate-700">
+            Transfer amount
+            <input
+              type="number"
+              min="0.01"
+              step="0.01"
+              required
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+              className="mt-1 block w-full px-3 py-2.5 border border-slate-300 rounded-lg"
+              placeholder="1000.00"
+            />
+          </label>
+          <label className="text-sm font-medium text-slate-700">
+            Currency
+            <select
+              value={currency}
+              onChange={(event) => setCurrency(event.target.value)}
+              className="mt-1 block w-full md:w-32 px-3 py-2.5 border border-slate-300 rounded-lg bg-white"
+            >
+              <option value="USD">USD</option>
+              <option value="LRD">LRD</option>
+            </select>
+          </label>
+          <button
+            type="submit"
+            disabled={quoteState.status === "pending" || !Number.isFinite(Number(amount)) || Number(amount) <= 0}
+            className="px-5 py-2.5 bg-[#0a4bcc] text-white rounded-lg text-sm font-medium disabled:opacity-50"
+          >
+            {quoteState.status === "pending" ? "Calculating..." : "Compare routes"}
+          </button>
+        </div>
+        {quoteState.error && <p role="alert" className="text-sm text-red-600 mt-3">{quoteState.error.message}</p>}
+      </form>
+
+      {quoteState.data && (
+        <section className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+          <div className="p-5 border-b border-slate-200">
+            <h2 className="text-lg font-semibold text-slate-800">Indicative route quotes</h2>
+            <p className="text-sm text-amber-700 mt-1">{quoteState.data.notice}</p>
+            <p className="text-xs text-slate-500 mt-1">Valid for {quoteState.data.validForSeconds} seconds. Quotes do not initiate a transfer.</p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="p-3">Route</th>
+                  <th className="p-3">Fee</th>
+                  <th className="p-3">Recipient gets</th>
+                  <th className="p-3">Settlement</th>
+                  <th className="p-3">Availability</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(quoteState.data.quotes || []).map((quote) => (
+                  <tr key={quote.quoteId} className="border-t border-slate-100">
+                    <td className="p-3 text-sm font-medium text-slate-800">
+                      {quote.rail}{quote.recommended && <span className="ml-2 text-[10px] text-green-700 bg-green-50 px-2 py-1 rounded">Recommended</span>}
+                    </td>
+                    <td className="p-3 text-sm text-slate-700">{quote.totalFee.toFixed(2)} {quote.currency}</td>
+                    <td className="p-3 text-sm text-slate-700">{quote.recipientAmount.toFixed(2)} {quote.currency}</td>
+                    <td className="p-3 text-sm text-slate-600">{quote.settlementEstimate}</td>
+                    <td className="p-3 text-xs text-slate-600">{quote.availability}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
 
       {/* Rails table */}

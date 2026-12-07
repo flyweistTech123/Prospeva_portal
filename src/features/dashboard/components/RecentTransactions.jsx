@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import Skeleton from "react-loading-skeleton";
-import TransactionDetailModal from "../../transactions/TransactionDetailModal"; // 👈 add
+import TransactionDetailModal from "../../transactions/TransactionDetailModal";
+import { exportTransactions } from "../../transactions/transactionsSlice";
 
 const STATUS_STYLES = {
   Settled: "text-green-600 bg-green-50",
@@ -11,10 +13,12 @@ const STATUS_STYLES = {
 };
 
 const RecentTransactions = ({ transactions = [], loading }) => {
+  const dispatch = useDispatch();
+  const exportStatus = useSelector((state) => state.transactions.exportStatus);
+  const exportError = useSelector((state) => state.transactions.exportError);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All");
-  const [active, setActive] = useState(null);          // 👈 add: tx in modal
-  const navigate = useNavigate();
+  const [active, setActive] = useState(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -96,11 +100,18 @@ const RecentTransactions = ({ transactions = [], loading }) => {
             <option value="All">Status: All</option>
             <option value="Settled">Settled</option>
             <option value="Pending">Pending</option>
+            <option value="Failed">Failed</option>
+            <option value="Refunded">Refunded</option>
           </select>
-          <button className="px-3 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
-            Export filtered
+          <button
+            onClick={() => dispatch(exportTransactions(status))}
+            disabled={exportStatus === "pending"}
+            className="px-3 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            {exportStatus === "pending" ? "Preparing..." : "Export by status"}
           </button>
         </div>
+        {exportError && <p role="alert" className="text-sm text-red-600 mb-3">{exportError.message}</p>}
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">

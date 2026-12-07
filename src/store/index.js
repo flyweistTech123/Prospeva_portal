@@ -9,6 +9,7 @@ import approvalsReducer from '../features/approvals/approvalsSlice';
 import peopleReducer from '../features/people/peopleSlice';
 import financingReducer from '../features/financing/financingSlice';
 import organizationReducer from '../features/organization/organizationSlice';
+import transactionsReducer from '../features/transactions/transactionsSlice';
 export const store = configureStore({
   reducer: {
     auth: authReducer,
@@ -20,5 +21,6 @@ export const store = configureStore({
     people: peopleReducer,
     financing: financingReducer,
     organization: organizationReducer,
+    transactions: transactionsReducer,
   },
 });

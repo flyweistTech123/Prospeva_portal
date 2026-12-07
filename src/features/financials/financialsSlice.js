@@ -3,8 +3,11 @@ import { logout } from "../auth/authSlice";
 import { toApiError } from "../../services/apiClient";
 import {
   fetchFinancialOverview as fetchFinancialOverviewRequest,
+  fetchFinancialModuleRecords as fetchFinancialModuleRecordsRequest,
+  fetchFinancialModuleSummary as fetchFinancialModuleSummaryRequest,
   fetchMoveFundsOptions as fetchMoveFundsOptionsRequest,
   fetchSmartRoute as fetchSmartRouteRequest,
+  quoteSmartRoute as quoteSmartRouteRequest,
 } from "./financialsService";
 
 export const fetchSmartRoute = createAsyncThunk(
@@ -19,6 +22,39 @@ export const fetchSmartRoute = createAsyncThunk(
   {
     condition: (_, { getState }) =>
       getState().financials.smartRoute.status !== "pending",
+  },
+);
+
+export const quoteSmartRoute = createAsyncThunk(
+  "financials/quoteSmartRoute",
+  async (payload, { rejectWithValue }) => {
+    try {
+      return await quoteSmartRouteRequest(payload);
+    } catch (error) {
+      return rejectWithValue(toApiError(error, "Unable to calculate Smart Route quotes."));
+    }
+  },
+);
+
+export const fetchFinancialModuleSummary = createAsyncThunk(
+  "financials/fetchModuleSummary",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await fetchFinancialModuleSummaryRequest();
+    } catch (error) {
+      return rejectWithValue(toApiError(error, "Unable to load financial module summary."));
+    }
+  },
+);
+
+export const fetchFinancialModuleRecords = createAsyncThunk(
+  "financials/fetchModuleRecords",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await fetchFinancialModuleRecordsRequest();
+    } catch (error) {
+      return rejectWithValue(toApiError(error, "Unable to load financial operation records."));
+    }
   },
 );
 
@@ -64,7 +100,10 @@ const createRequestState = () => ({
 
 const initialState = {
   smartRoute: createRequestState(),
+  smartRouteQuote: createRequestState(),
   overview: createRequestState(),
+  moduleSummary: createRequestState(),
+  moduleRecords: createRequestState(),
   moveFundsOptions: createRequestState(),
 };
 
@@ -88,6 +127,46 @@ const financialsSlice = createSlice({
           action.payload || {
             message: action.error.message || "Unable to load Smart Route.",
           };
+      })
+      .addCase(quoteSmartRoute.pending, (state) => {
+        state.smartRouteQuote.status = "pending";
+        state.smartRouteQuote.error = null;
+        state.smartRouteQuote.data = null;
+      })
+      .addCase(quoteSmartRoute.fulfilled, (state, action) => {
+        state.smartRouteQuote.data = action.payload;
+        state.smartRouteQuote.status = "fulfilled";
+      })
+      .addCase(quoteSmartRoute.rejected, (state, action) => {
+        state.smartRouteQuote.status = "rejected";
+        state.smartRouteQuote.error =
+          action.payload || {
+            message: action.error.message || "Unable to calculate Smart Route quotes.",
+          };
+      })
+      .addCase(fetchFinancialModuleSummary.pending, (state) => {
+        state.moduleSummary.status = "pending";
+        state.moduleSummary.error = null;
+      })
+      .addCase(fetchFinancialModuleSummary.fulfilled, (state, action) => {
+        state.moduleSummary.data = action.payload;
+        state.moduleSummary.status = "fulfilled";
+      })
+      .addCase(fetchFinancialModuleSummary.rejected, (state, action) => {
+        state.moduleSummary.status = "rejected";
+        state.moduleSummary.error = action.payload;
+      })
+      .addCase(fetchFinancialModuleRecords.pending, (state) => {
+        state.moduleRecords.status = "pending";
+        state.moduleRecords.error = null;
+      })
+      .addCase(fetchFinancialModuleRecords.fulfilled, (state, action) => {
+        state.moduleRecords.data = action.payload;
+        state.moduleRecords.status = "fulfilled";
+      })
+      .addCase(fetchFinancialModuleRecords.rejected, (state, action) => {
+        state.moduleRecords.status = "rejected";
+        state.moduleRecords.error = action.payload;
       })
       .addCase(fetchFinancialOverview.pending, (state) => {
         state.overview.status = "pending";

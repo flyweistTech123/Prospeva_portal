@@ -1,25 +1,25 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Modal from "../../components/UI/Modal";
 import { useMoveFundsOptions } from "./hooks/useMoveFundsOptions";
 import Skeleton from "react-loading-skeleton";
 
 const MoveFundsModal = ({ isOpen, onClose }) => {
-  const { data, loading, error } = useMoveFundsOptions();
+  const { data, loading, error, refetch } = useMoveFundsOptions();
   const [from, setFrom] = useState("");
   const [currency, setCurrency] = useState("");
   const [amount, setAmount] = useState("");
-
-  useEffect(() => {
-    if (data?.from?.length && !from) setFrom(data.from[0]);
-    if (data?.currency?.length && !currency) setCurrency(data.currency[0]);
-  }, [data, from, currency]);
+  const selectedFrom = from || data?.from?.[0] || "";
+  const selectedCurrency = currency || data?.currency?.[0] || "";
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Move funds" subtitle="Transfer between wallets and bank">
       {loading && <Skeleton height={180} />}
 
       {error && (
-        <p className="text-sm text-red-600">Couldn't load options: {error}</p>
+        <div className="flex items-center justify-between gap-3">
+          <p role="alert" className="text-sm text-red-600">Couldn't load options: {error}</p>
+          <button onClick={refetch} className="text-sm font-medium text-[#0a4bcc]">Retry</button>
+        </div>
       )}
 
       {data && (
@@ -29,7 +29,7 @@ const MoveFundsModal = ({ isOpen, onClose }) => {
               From
             </label>
             <select
-              value={from}
+              value={selectedFrom}
               onChange={(e) => setFrom(e.target.value)}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#0a4bcc]"
             >
@@ -42,7 +42,7 @@ const MoveFundsModal = ({ isOpen, onClose }) => {
               Currency
             </label>
             <select
-              value={currency}
+              value={selectedCurrency}
               onChange={(e) => setCurrency(e.target.value)}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#0a4bcc]"
             >
@@ -56,12 +56,17 @@ const MoveFundsModal = ({ isOpen, onClose }) => {
             </label>
             <input
               type="number"
+              min="0.01"
+              step="0.01"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0.00"
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#0a4bcc]"
             />
           </div>
+          <p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg p-3">
+            Transfer options are available, but this API does not provide a transfer submission route. No transfer will be initiated here.
+          </p>
         </div>
       )}
 
@@ -70,10 +75,11 @@ const MoveFundsModal = ({ isOpen, onClose }) => {
           Cancel
         </button>
         <button
-          disabled={!amount || loading}
-          className="px-4 py-2 bg-[#0a4bcc] text-white rounded-lg text-sm font-medium hover:bg-[#083da8] disabled:opacity-50"
+          disabled
+          title={!amount || loading ? undefined : "Transfer submission is not supported by the available API"}
+          className="px-4 py-2 bg-slate-300 text-slate-600 rounded-lg text-sm font-medium cursor-not-allowed"
         >
-          Continue
+          Transfer unavailable
         </button>
       </div>
     </Modal>

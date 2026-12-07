@@ -5,8 +5,26 @@ export async function fetchSmartRoute() {
   return response.data;
 }
 
+export async function quoteSmartRoute(payload) {
+  const response = await request("/vendor/financial/smartRoute/quote", {
+    method: "POST",
+    body: payload,
+  });
+  return response.data;
+}
+
 export async function fetchFinancialOverview() {
   const response = await request("/vendor/financial/overview");
+  return response.data;
+}
+
+export async function fetchFinancialModuleSummary() {
+  const response = await request("/vendor/portal/module/financialOperations");
+  return response.data;
+}
+
+export async function fetchFinancialModuleRecords() {
+  const response = await request("/vendor/portal/module/financialOperations/records");
   return response.data;
 }
 

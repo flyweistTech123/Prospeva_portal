@@ -15,7 +15,9 @@ export async function request(path, options = {}) {
   const response = await fetch(`${BASE_URL}${path}`, {
     ...fetchOptions,
     headers,
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    ...(body === undefined
+      ? {}
+      : { body: typeof body === "string" ? body : JSON.stringify(body) }),
   });
   const responseText = await response.text();
   let data = null;

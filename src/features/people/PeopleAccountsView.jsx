@@ -5,11 +5,14 @@ import ModuleSearch from "../../components/shared/ModuleSearch";
 import Modal from "../../components/ui/Modal"; 
 import { 
   fetchPeopleOverview, fetchCustomers, createCustomer, 
-  fetchWallets, fetchAuditLog, fetchCustomerDetails, fetchPeopleRecords
+  fetchWallets, fetchAuditLog, fetchCustomerDetails, fetchPeopleRecords,
+  fetchRelatedRecords, fetchModuleSummary, updateCustomer, deleteCustomer,
+  createModuleCustomerRecord
 } from "./peopleSlice";
 import { 
   selectPeopleOverview, selectCustomers, selectWallets, 
-  selectAuditLog, selectPeopleActionStatus, selectSelectedCustomer, selectPeopleRecords
+  selectAuditLog, selectPeopleActionStatus, selectSelectedCustomer, selectPeopleRecords,
+  selectRelatedRecords, selectModuleSummary
 } from "./peopleSelectors";
 
 const PeopleAccountsView = () => {
@@ -21,11 +24,15 @@ const PeopleAccountsView = () => {
   const actionStatus = useSelector(selectPeopleActionStatus);
   const selectedCustomer = useSelector(selectSelectedCustomer);
   const peopleRecords = useSelector(selectPeopleRecords);
+  const relatedRecords = useSelector(selectRelatedRecords);
+  const moduleSummary = useSelector(selectModuleSummary);
 
   const [activeTab, setActiveTab] = useState("Directory");
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [activeCustomerId, setActiveCustomerId] = useState(null);
+  const [auditPage, setAuditPage] = useState(1);
+  const [editCustomer, setEditCustomer] = useState(null);
   
   // New Customer Form State
   const [newCustomer, setNewCustomer] = useState({
@@ -44,14 +51,21 @@ const PeopleAccountsView = () => {
     }
     if (activeTab === "Directory" && customers.status === "idle") {
       dispatch(fetchCustomers({ search: searchTerm, status: "All" }));
+      dispatch(fetchModuleSummary());
     }
     if (activeTab === "Wallets & accounts" && wallets.status === "idle") {
       dispatch(fetchWallets());
     }
-    if (activeTab === "Audit" && audit.status === "idle") {
-      dispatch(fetchAuditLog({ page: 1, limit: 20 }));
+    if (activeTab === "Related records" && relatedRecords.status === "idle") {
+      dispatch(fetchRelatedRecords());
     }
-  }, [activeTab, dispatch, customers.status, wallets.status, audit.status, searchTerm, peopleRecords.status]);
+  }, [activeTab, dispatch, customers.status, wallets.status, audit.status, searchTerm, peopleRecords.status, relatedRecords.status, moduleSummary.status]);
+
+  useEffect(() => {
+    if (activeTab === "Audit") {
+      dispatch(fetchAuditLog({ page: auditPage, limit: 20 }));
+    }
+  }, [activeTab, auditPage, dispatch]);
 
   // Handle Customer Click (Open Modal)
   const handleCustomerClick = (customerId) => {
@@ -73,9 +87,55 @@ const PeopleAccountsView = () => {
 
     dispatch(createCustomer(payload)).then((res) => {
       if (!res.error) {
+        dispatch(createModuleCustomerRecord({
+          title: newCustomer.name,
+          subtitle: newCustomer.segment || "Customer",
+          columns: {
+            reference: newCustomer.status || "Active",
+          },
+          status: newCustomer.status || "Active",
+        }));
         setIsAddModalOpen(false);
         setNewCustomer({ name: "", segment: "Customer", status: "Active" });
       }
+    });
+  };
+
+  const openCustomerEdit = () => {
+    if (!customerDetail) return;
+    setEditCustomer({
+      id: customerDetail.id,
+      name: customerDetail.name || "",
+      segment: customerDetail.segment || "Customer",
+      status: customerDetail.status || "Active",
+      email: customerDetail.email || "",
+      mobileNumber: customerDetail.mobileNumber || "",
+    });
+  };
+
+  const handleUpdateCustomer = () => {
+    if (!editCustomer) return;
+    dispatch(updateCustomer({
+      id: editCustomer.id,
+      data: {
+        name: editCustomer.name,
+        segment: editCustomer.segment,
+        status: editCustomer.status,
+        email: editCustomer.email,
+        mobileNumber: editCustomer.mobileNumber,
+      },
+    })).then((res) => {
+      if (!res.error) {
+        setEditCustomer(null);
+        dispatch(fetchCustomerDetails(editCustomer.id));
+      }
+    });
+  };
+
+  const handleDeleteCustomer = () => {
+    if (!customerDetail?.id || !window.confirm(`Delete ${customerDetail.name}?`)) return;
+    dispatch(deleteCustomer(customerDetail.id)).then((res) => {
+      if (!res.error) setActiveCustomerId(null);
     });
   };
 
@@ -151,6 +211,17 @@ const PeopleAccountsView = () => {
       {/* TAB CONTENT: DIRECTORY */}
       {activeTab === "Directory" && (
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+          {moduleSummary.data?.docs?.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+              {moduleSummary.data.docs.slice(0, 3).map((record) => (
+                <div key={record._id} className="rounded-lg border border-slate-200 p-4">
+                  <p className="text-sm font-semibold text-slate-800">{record.title}</p>
+                  <p className="mt-1 text-xs text-slate-500">{record.subtitle}</p>
+                  <p className="mt-2 text-xs font-medium text-slate-600">{record.status}</p>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             <div>
               <p className="text-xs font-bold text-green-600 uppercase tracking-widest mb-1">Directory</p>
@@ -205,6 +276,31 @@ const PeopleAccountsView = () => {
               ))
             )}
           </div>
+          {audit.data?.totalPages > 1 && (
+            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+              <p className="text-xs text-slate-500">
+                Page {audit.data.page} of {audit.data.totalPages}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={audit.data.hasPrevPage === false}
+                  onClick={() => setAuditPage((page) => Math.max(1, page - 1))}
+                  className="px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-700 disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={audit.data.hasNextPage === false}
+                  onClick={() => setAuditPage((page) => page + 1)}
+                  className="px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-700 disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -283,6 +379,40 @@ const PeopleAccountsView = () => {
         </div>
       )}
 
+      {activeTab === "Related records" && (
+        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+          <div className="mb-6">
+            <p className="text-xs font-bold text-green-600 uppercase tracking-widest mb-1">Cross-module</p>
+            <h2 className="text-xl font-normal text-slate-800">Related records</h2>
+          </div>
+          {relatedRecords.status === "pending" && !relatedRecords.data ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><Skeleton height={180} /><Skeleton height={180} /></div>
+          ) : relatedRecords.status === "rejected" ? (
+            <p className="text-sm text-red-600">{relatedRecords.error?.message || "Unable to load related records."}</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {(relatedRecords.data || []).map((group) => (
+                <div key={group.key} className="border border-slate-200 rounded-xl p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <p className="text-sm font-semibold text-slate-800">{group.label}</p>
+                    <span className="text-xs font-bold rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">{group.count}</span>
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {(group.latest || []).map((record) => (
+                      <div key={record.id} className="py-3">
+                        <p className="text-sm font-medium text-slate-800">{record.title}</p>
+                        {record.subtitle && <p className="text-xs text-slate-500 mt-0.5">{record.subtitle}</p>}
+                        <p className="mt-1 text-xs text-slate-600">{record.status}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* TAB CONTENT: AUDIT */}
       {activeTab === "Audit" && (
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
@@ -338,6 +468,81 @@ const PeopleAccountsView = () => {
                 <p className="text-sm font-semibold text-green-600">{customerDetail.status}</p>
               </div>
             </div>
+
+            {!editCustomer ? (
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={openCustomerEdit}
+                  className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Edit customer
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDeleteCustomer}
+                  disabled={actionStatus === "pending"}
+                  className="px-4 py-2 border border-red-200 rounded-lg text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                >
+                  Delete
+                </button>
+              </div>
+            ) : (
+              <div className="rounded-lg border border-slate-200 p-4 space-y-4">
+                <p className="text-sm font-semibold text-slate-800">Edit customer</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <label className="text-xs text-slate-600">
+                    Name
+                    <input
+                      value={editCustomer.name}
+                      onChange={(event) => setEditCustomer({ ...editCustomer, name: event.target.value })}
+                      className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    />
+                  </label>
+                  <label className="text-xs text-slate-600">
+                    Segment
+                    <input
+                      value={editCustomer.segment}
+                      onChange={(event) => setEditCustomer({ ...editCustomer, segment: event.target.value })}
+                      className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    />
+                  </label>
+                  <label className="text-xs text-slate-600">
+                    Status
+                    <select
+                      value={editCustomer.status}
+                      onChange={(event) => setEditCustomer({ ...editCustomer, status: event.target.value })}
+                      className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+                    >
+                      <option value="Active">Active</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Review">Review</option>
+                      <option value="Verified">Verified</option>
+                    </select>
+                  </label>
+                  <label className="text-xs text-slate-600">
+                    Email
+                    <input
+                      type="email"
+                      value={editCustomer.email}
+                      onChange={(event) => setEditCustomer({ ...editCustomer, email: event.target.value })}
+                      className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    />
+                  </label>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={() => setEditCustomer(null)} className="px-4 py-2 text-sm text-slate-600">Cancel</button>
+                  <button
+                    type="button"
+                    onClick={handleUpdateCustomer}
+                    disabled={actionStatus === "pending" || !editCustomer.name.trim()}
+                    className="px-4 py-2 bg-[#0a4bcc] text-white rounded-lg text-sm font-medium disabled:opacity-50"
+                  >
+                    {actionStatus === "pending" ? "Saving…" : "Save changes"}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Outstanding Balances */}
             {Object.keys(customerDetail.outstanding || {}).length > 0 && (

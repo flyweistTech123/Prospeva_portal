@@ -111,16 +111,30 @@ export const fetchWallets = createAsyncThunk("people/fetchWallets", async (_, { 
 
 export const fetchModuleSummary = createAsyncThunk("people/fetchModuleSummary", async (_, { rejectWithValue }) => {
   try {
-    const res = await request("/vendor/portal/module/customers");
+    const res = await request("/vendor/portal/module/customers/records");
     return res.data;
   } catch (err) {
     return rejectWithValue(toApiError(err, "Failed to load module summary."));
   }
 });
 
+export const createModuleCustomerRecord = createAsyncThunk("people/createModuleCustomerRecord", async (data, { rejectWithValue, dispatch }) => {
+  try {
+    const res = await request("/vendor/portal/module/customers/records", {
+      method: "POST",
+      body: data,
+    });
+    dispatch(fetchModuleSummary());
+    dispatch(fetchCustomers({ search: "", status: "All" }));
+    return res.data;
+  } catch (err) {
+    return rejectWithValue(toApiError(err, "Failed to add customer module record."));
+  }
+});
+
 export const fetchRelatedRecords = createAsyncThunk("people/fetchRelatedRecords", async (_, { rejectWithValue }) => {
   try {
-    const res = await request("/vendor/portal/module/related-records"); // Assuming this is the endpoint based on context
+    const res = await request("/vendor/people/related");
     return res.data;
   } catch (err) {
     return rejectWithValue(toApiError(err, "Failed to load related records."));
@@ -158,6 +172,8 @@ const peopleSlice = createSlice({
     customers: createRequestState(),
     selectedCustomer: createRequestState(), // 👈 ADDED: State for the modal
     wallets: createRequestState(),
+    moduleSummary: createRequestState(),
+    relatedRecords: createRequestState(),
     audit: createRequestState(),
     actionStatus: "idle",
   },
@@ -189,6 +205,17 @@ const peopleSlice = createSlice({
       // Wallets
       .addCase(fetchWallets.pending, (state) => { state.wallets.status = "pending"; })
       .addCase(fetchWallets.fulfilled, (state, action) => { state.wallets.data = action.payload; state.wallets.status = "fulfilled"; })
+
+      // Module and related records
+      .addCase(fetchModuleSummary.pending, (state) => { state.moduleSummary.status = "pending"; state.moduleSummary.error = null; })
+      .addCase(fetchModuleSummary.fulfilled, (state, action) => { state.moduleSummary.data = action.payload; state.moduleSummary.status = "fulfilled"; })
+      .addCase(fetchModuleSummary.rejected, (state, action) => { state.moduleSummary.status = "rejected"; state.moduleSummary.error = action.payload; })
+      .addCase(createModuleCustomerRecord.pending, (state) => { state.actionStatus = "pending"; })
+      .addCase(createModuleCustomerRecord.fulfilled, (state) => { state.actionStatus = "idle"; })
+      .addCase(createModuleCustomerRecord.rejected, (state) => { state.actionStatus = "idle"; })
+      .addCase(fetchRelatedRecords.pending, (state) => { state.relatedRecords.status = "pending"; state.relatedRecords.error = null; })
+      .addCase(fetchRelatedRecords.fulfilled, (state, action) => { state.relatedRecords.data = action.payload; state.relatedRecords.status = "fulfilled"; })
+      .addCase(fetchRelatedRecords.rejected, (state, action) => { state.relatedRecords.status = "rejected"; state.relatedRecords.error = action.payload; })
       
       // Audit
       .addCase(fetchAuditLog.pending, (state) => { state.audit.status = "pending"; })
@@ -211,6 +238,8 @@ const peopleSlice = createSlice({
           customers: createRequestState(), 
           selectedCustomer: createRequestState(), 
           wallets: createRequestState(), 
+          moduleSummary: createRequestState(),
+          relatedRecords: createRequestState(),
           audit: createRequestState(), 
           actionStatus: "idle" 
         };

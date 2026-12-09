@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Skeleton from "react-loading-skeleton";
+import toast from "react-hot-toast";
 import ModuleSearch from "../../components/shared/ModuleSearch";
 import { exportTransactions, fetchTransactions } from "./transactionsSlice";
 
@@ -28,6 +29,15 @@ const TransactionsView = () => {
   const transactions = data.docs || [];
   const totalPages = data.totalPages || 1;
 
+  const handleExport = async () => {
+    try {
+      await dispatch(exportTransactions(status)).unwrap();
+      toast.success("Transactions CSV downloaded.");
+    } catch (error) {
+      toast.error(error?.message || "Unable to export transactions.");
+    }
+  };
+
   return (
     <div className="max-w-[1400px] mx-auto pb-16">
       <ModuleSearch />
@@ -38,7 +48,7 @@ const TransactionsView = () => {
           <p className="text-sm text-slate-500">Search, filter, inspect, and export your transaction history.</p>
         </div>
         <button
-          onClick={() => dispatch(exportTransactions(status))}
+          onClick={handleExport}
           disabled={exportStatus === "pending"}
           className="px-4 py-2.5 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
         >

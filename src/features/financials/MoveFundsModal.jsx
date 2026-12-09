@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import toast from "react-hot-toast";
 
 import { useMoveFundsOptions } from "./hooks/useMoveFundsOptions";
 import Skeleton from "react-loading-skeleton";
@@ -50,7 +51,9 @@ const MoveFundsModal = ({ isOpen, onClose }) => {
       });
       setReview(result);
     } catch (requestError) {
-      setReviewError(requestError.message || "Unable to review this request.");
+      const message = requestError.message || "Unable to review this request.";
+      setReviewError(message);
+      toast.error(message);
     } finally {
       setReviewing(false);
     }
@@ -68,8 +71,11 @@ const MoveFundsModal = ({ isOpen, onClose }) => {
         reviewedDetails: true,
       });
       setSubmission(result);
+      toast.success(result?.message || "Submitted for maker-checker approval.");
     } catch (requestError) {
-      setSubmissionError(requestError.message || "Unable to submit this request.");
+      const message = requestError.message || "Unable to submit this request.";
+      setSubmissionError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }

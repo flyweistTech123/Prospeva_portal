@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
 import Skeleton from "react-loading-skeleton";
 import ModuleSearch from "../../components/shared/ModuleSearch";
 import {
@@ -221,9 +222,12 @@ const ReconciliationView = () => {
       });
       setDetail(updated);
       setActionSuccess("Matched to the ledger.");
+      toast.success("Exception matched to the ledger.");
       await loadData();
     } catch (requestError) {
-      setActionError(requestError.message || "Unable to match this exception.");
+      const message = requestError.message || "Unable to match this exception.";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setActionLoading(false);
     }
@@ -239,9 +243,12 @@ const ReconciliationView = () => {
       const updated = await reopenReconciliationException(detail.id, reopenReason.trim());
       setDetail(updated);
       setActionSuccess("Exception reopened.");
+      toast.success("Exception reopened.");
       await loadData();
     } catch (requestError) {
-      setActionError(requestError.message || "Unable to reopen this exception.");
+      const message = requestError.message || "Unable to reopen this exception.";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setActionLoading(false);
     }
@@ -255,9 +262,12 @@ const ReconciliationView = () => {
         action: "Match",
         newStatus: "Matched",
       });
+      toast.success("Reconciliation record marked as matched.");
       await loadData();
     } catch (requestError) {
-      setRecordActionError(requestError.message || "Unable to update this reconciliation record.");
+      const message = requestError.message || "Unable to update this reconciliation record.";
+      setRecordActionError(message);
+      toast.error(message);
     } finally {
       setRecordActionId("");
     }
@@ -289,9 +299,15 @@ const ReconciliationView = () => {
         rows: statementRows,
       });
       setImportResult(result);
+      toast.success(
+        result?.message ||
+        `Statement imported: ${result.matched ?? 0} matched, ${result.exceptions ?? 0} exceptions.`,
+      );
       await loadData();
     } catch (requestError) {
-      setImportError(requestError.message || "Unable to import this statement.");
+      const message = requestError.message || "Unable to import this statement.";
+      setImportError(message);
+      toast.error(message);
     } finally {
       setImportLoading(false);
     }

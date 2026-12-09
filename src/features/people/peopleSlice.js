@@ -128,7 +128,9 @@ export const createModuleCustomerRecord = createAsyncThunk("people/createModuleC
     dispatch(fetchCustomers({ search: "", status: "All" }));
     return res.data;
   } catch (err) {
-    return rejectWithValue(toApiError(err, "Failed to add customer module record."));
+    const error = toApiError(err, "Failed to add customer module record.");
+    toast.error(error.message);
+    return rejectWithValue(error);
   }
 });
 

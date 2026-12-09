@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import toast from "react-hot-toast";
 import Modal from "../../components/UI/Modal";
 import InlineError from "../../components/UI/InlineError";
 import { activateSoftPosSession, reviewSoftPosRoute, simulateSoftPosTap } from "./softposService";
@@ -51,8 +52,11 @@ const SoftPosModal = ({ open, onClose }) => {
         cardSource: form.cardSource,
       });
       setReview(response.data);
+      toast.success(response.message || "Payment route reviewed.");
     } catch (requestError) {
-      setError(requestError.message || "Unable to review this payment route.");
+      const message = requestError.message || "Unable to review this payment route.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy("");
     }
@@ -69,8 +73,11 @@ const SoftPosModal = ({ open, onClose }) => {
         cardSource: form.cardSource,
       });
       setSession(response.data);
+      toast.success(response.message || "SoftPOS session activated.");
     } catch (requestError) {
-      setError(requestError.message || "Unable to activate a SoftPOS session.");
+      const message = requestError.message || "Unable to activate a SoftPOS session.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy("");
     }
@@ -87,8 +94,11 @@ const SoftPosModal = ({ open, onClose }) => {
     try {
       const response = await simulateSoftPosTap(sessionId);
       setTapResult(response);
+      toast.success(response.message || "Card tap processed.");
     } catch (requestError) {
-      setError(requestError.message || "Unable to simulate the card tap.");
+      const message = requestError.message || "Unable to simulate the card tap.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy("");
     }

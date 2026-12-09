@@ -75,11 +75,16 @@ const ConnectionsView = () => {
     dispatch(fetchConnectionAuditLog());
   };
 
-  const toggleRecord = (record) => {
-    dispatch(toggleConnectionRecord({
-      id: record._id,
-      enabled: !record.enabled,
-    }));
+  const toggleRecord = async (record) => {
+    try {
+      const result = await dispatch(toggleConnectionRecord({
+        id: record._id,
+        enabled: !record.enabled,
+      })).unwrap();
+      toast.success(result?.message || `${record.title} ${record.enabled ? "disabled" : "enabled"}.`);
+    } catch (error) {
+      toast.error(error?.message || `Unable to update ${record.title}.`);
+    }
   };
 
   return (

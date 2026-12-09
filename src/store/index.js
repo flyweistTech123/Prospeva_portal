@@ -11,6 +11,7 @@ import financingReducer from '../features/financing/financingSlice';
 import organizationReducer from '../features/organization/organizationSlice';
 import transactionsReducer from '../features/transactions/transactionsSlice';
 import connectionsReducer from '../features/connections/connectionsSlice';
+import reportsReducer from '../features/reports/reportsSlice';
 export const store = configureStore({
   reducer: {
     auth: authReducer,
@@ -24,5 +25,6 @@ export const store = configureStore({
     organization: organizationReducer,
     transactions: transactionsReducer,
     connections: connectionsReducer,
+    reports: reportsReducer,
   },
 });

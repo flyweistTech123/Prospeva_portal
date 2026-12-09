@@ -3,6 +3,13 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { logout, switchWorkspace } from '../../features/auth/authSlice';
+import {
+  fetchNotificationPreferences,
+  fetchNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  updateNotificationPreferences,
+} from '../../features/notifications/notificationsService';
 
 const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
   const { user, activeWorkspace } = useSelector((state) => state.auth);
@@ -38,6 +45,42 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
 
   const [activeDropdown, setActiveDropdown] = useState(null); 
   const topBarRef = useRef(null);
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationError, setNotificationError] = useState("");
+  const [updatingNotificationId, setUpdatingNotificationId] = useState(null);
+  const [showNotificationPreferences, setShowNotificationPreferences] = useState(false);
+  const [notificationPreferences, setNotificationPreferences] = useState(null);
+  const [notificationPreferencesDraft, setNotificationPreferencesDraft] = useState(null);
+  const [preferencesLoading, setPreferencesLoading] = useState(false);
+  const [preferencesSaving, setPreferencesSaving] = useState(false);
+  const [preferencesError, setPreferencesError] = useState("");
+
+  const loadNotifications = async () => {
+    setNotificationsLoading(true);
+    setNotificationError("");
+    try {
+      setNotifications(await fetchNotifications());
+    } catch (error) {
+      setNotificationError(error.message || "Unable to load notifications.");
+    } finally {
+      setNotificationsLoading(false);
+    }
+  };
+
+  const loadNotificationPreferences = async () => {
+    setPreferencesLoading(true);
+    setPreferencesError("");
+    try {
+      const preferences = await fetchNotificationPreferences();
+      setNotificationPreferences(preferences);
+      setNotificationPreferencesDraft(preferences);
+    } catch (error) {
+      setPreferencesError(error.message || "Unable to load delivery preferences.");
+    } finally {
+      setPreferencesLoading(false);
+    }
+  };
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -50,7 +93,63 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
   }, []);
 
   const toggleDropdown = (name) => {
-    setActiveDropdown(activeDropdown === name ? null : name);
+    const opening = activeDropdown !== name;
+    setActiveDropdown(opening ? name : null);
+    if (opening && name === "notifications") {
+      void loadNotifications();
+    }
+  };
+
+  const openNotificationPreferences = () => {
+    setShowNotificationPreferences(true);
+    void loadNotificationPreferences();
+  };
+
+  const handleMarkNotificationRead = async (id) => {
+    setUpdatingNotificationId(id);
+    setNotificationError("");
+    try {
+      const updatedNotification = await markNotificationRead(id);
+      setNotifications((current) =>
+        current.map((notification) =>
+          notification._id === id ? updatedNotification : notification,
+        ),
+      );
+    } catch (error) {
+      setNotificationError(error.message || "Unable to mark notification as read.");
+    } finally {
+      setUpdatingNotificationId(null);
+    }
+  };
+
+  const handleMarkAllNotificationsRead = async () => {
+    setUpdatingNotificationId("all");
+    setNotificationError("");
+    try {
+      await markAllNotificationsRead();
+      setNotifications((current) =>
+        current.map((notification) => ({ ...notification, isSent: true })),
+      );
+    } catch (error) {
+      setNotificationError(error.message || "Unable to mark all notifications as read.");
+    } finally {
+      setUpdatingNotificationId(null);
+    }
+  };
+
+  const handleSaveNotificationPreferences = async () => {
+    setPreferencesSaving(true);
+    setPreferencesError("");
+    try {
+      const updatedPreferences = await updateNotificationPreferences(notificationPreferencesDraft);
+      setNotificationPreferences(updatedPreferences);
+      setNotificationPreferencesDraft(updatedPreferences);
+      toast.success("Delivery preferences updated.");
+    } catch (error) {
+      setPreferencesError(error.message || "Unable to update delivery preferences.");
+    } finally {
+      setPreferencesSaving(false);
+    }
   };
 
   const handleLogout = () => {
@@ -69,7 +168,13 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
   };
 
   const workspaces = ['Stop & Shop - Merchant', 'Unity Bank - Lender', 'Maria Medical Center - Hospital', 'Divine Academy - School', 'Forward Together Susu - Susu Group', 'Prospeva Agent - Sinkor - Prospeva Agent', 'Grace Community Church - Church', 'Fallah Properties - Landlord'];
-  const notifications = [{ title: 'New settlement ready', time: '10 mins ago', unread: true }, { title: 'Approval required for transfer', time: '2 hours ago', unread: true }, { title: 'Monthly statement generated', time: '1 day ago', unread: false }];
+  const unreadNotificationCount = notifications.filter((notification) => !notification.isSent).length;
+  const formatNotificationDate = (date) => {
+    const parsedDate = new Date(date);
+    return Number.isNaN(parsedDate.getTime())
+      ? ""
+      : parsedDate.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  };
 
   return (
     <header 
@@ -123,23 +228,106 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
         <div className="relative">
           <button onClick={() => toggleDropdown('notifications')} className={`p-2 rounded-lg transition-colors relative ${activeDropdown === 'notifications' ? 'bg-slate-100 text-[#0a4bcc]' : 'text-slate-500 hover:bg-slate-100'}`}>
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+            {unreadNotificationCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full border-2 border-white flex items-center justify-center">
+                {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+              </span>
+            )}
           </button>
           {activeDropdown === 'notifications' && (
-            <div className="absolute right-0 mt-2 w-72 md:w-80 bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden">
+            <div className="absolute right-0 mt-2 w-80 md:w-96 bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                <span className="font-semibold text-slate-800">Notifications</span>
-                <button className="text-xs text-[#0a4bcc] hover:underline font-medium">Mark all as read</button>
+                <span className="font-semibold text-slate-800">
+                  {showNotificationPreferences ? "Delivery preferences" : "Notifications"}
+                </span>
+                {showNotificationPreferences ? (
+                  <button
+                    onClick={() => setShowNotificationPreferences(false)}
+                    className="text-xs text-[#0a4bcc] hover:underline font-medium"
+                  >
+                    Back
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleMarkAllNotificationsRead}
+                    disabled={unreadNotificationCount === 0 || updatingNotificationId !== null}
+                    className="text-xs text-[#0a4bcc] hover:underline font-medium disabled:opacity-50 disabled:no-underline"
+                  >
+                    {updatingNotificationId === "all" ? "Marking..." : "Mark all as read"}
+                  </button>
+                )}
               </div>
-              <div className="max-h-64 overflow-y-auto">
-                {notifications.map((notif, index) => (
-                  <div key={index} className="px-4 py-3 border-b border-slate-50 hover:bg-slate-50 cursor-pointer flex gap-3 transition-colors">
-                    <div className={`w-2 h-2 mt-1.5 rounded-full shrink-0 ${notif.unread ? 'bg-[#0a4bcc]' : 'bg-transparent'}`}></div>
-                    <div><p className={`text-sm ${notif.unread ? 'font-semibold text-slate-800' : 'text-slate-600'}`}>{notif.title}</p><p className="text-xs text-slate-400 mt-1">{notif.time}</p></div>
+              {showNotificationPreferences ? (
+                <div className="p-4">
+                  {preferencesError && <p role="alert" className="text-sm text-red-600 mb-3">{preferencesError}</p>}
+                  {preferencesLoading || !notificationPreferencesDraft ? (
+                    <p className="text-sm text-slate-500">Loading preferences...</p>
+                  ) : (
+                    <>
+                      <div className="space-y-3">
+                        {["sms", "email", "push", "inApp"].map((channel) => (
+                          <label key={channel} className="flex items-center justify-between text-sm text-slate-700 capitalize">
+                            {channel === "inApp" ? "In-app" : channel}
+                            <input
+                              type="checkbox"
+                              checked={Boolean(notificationPreferencesDraft[channel])}
+                              onChange={(event) => setNotificationPreferencesDraft((current) => ({
+                                ...current,
+                                [channel]: event.target.checked,
+                              }))}
+                              disabled={preferencesSaving}
+                              className="h-4 w-4 accent-[#0a4bcc]"
+                            />
+                          </label>
+                        ))}
+                      </div>
+                      <button
+                        onClick={handleSaveNotificationPreferences}
+                        disabled={preferencesSaving || JSON.stringify(notificationPreferencesDraft) === JSON.stringify(notificationPreferences)}
+                        className="mt-4 w-full px-3 py-2 bg-[#0a4bcc] text-white rounded-lg text-sm font-medium hover:bg-[#083da8] disabled:opacity-50"
+                      >
+                        {preferencesSaving ? "Saving..." : "Save preferences"}
+                      </button>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {notificationError && <p role="alert" className="px-4 py-2 text-sm text-red-600">{notificationError}</p>}
+                  <div className="max-h-72 overflow-y-auto">
+                    {notificationsLoading ? (
+                      <p className="px-4 py-6 text-center text-sm text-slate-500">Loading notifications...</p>
+                    ) : notifications.length === 0 ? (
+                      <p className="px-4 py-6 text-center text-sm text-slate-500">No notifications.</p>
+                    ) : notifications.map((notification) => {
+                      const isUnread = !notification.isSent;
+                      return (
+                        <button
+                          key={notification._id}
+                          onClick={() => isUnread && handleMarkNotificationRead(notification._id)}
+                          disabled={!isUnread || updatingNotificationId !== null}
+                          className="w-full text-left px-4 py-3 border-b border-slate-50 hover:bg-slate-50 flex gap-3 transition-colors disabled:cursor-default"
+                        >
+                          <span className={`w-2 h-2 mt-1.5 rounded-full shrink-0 ${isUnread ? "bg-[#0a4bcc]" : "bg-transparent"}`} />
+                          <span className="min-w-0">
+                            <span className={`block text-sm ${isUnread ? "font-semibold text-slate-800" : "text-slate-600"}`}>{notification.title}</span>
+                            <span className="block text-xs text-slate-500 mt-1">{notification.body}</span>
+                            <span className="block text-xs text-slate-400 mt-1">{formatNotificationDate(notification.createdAt)}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
-                ))}
-              </div>
-              <div className="p-2 border-t border-slate-100 text-center bg-slate-50"><button className="text-sm text-[#0a4bcc] font-medium hover:underline w-full py-1">View all notifications</button></div>
+                  <div className="p-2 border-t border-slate-100 text-center bg-slate-50">
+                    <button
+                      onClick={openNotificationPreferences}
+                      className="text-sm text-[#0a4bcc] font-medium hover:underline w-full py-1"
+                    >
+                      Delivery preferences
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>

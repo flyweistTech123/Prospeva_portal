@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
-import Modal from "../../../components/UI/Modal"; // Adjust path if needed
+import SoftPosModal from "../../softpos/SoftPosModal";
 
 const ICONS = {
   tapOnPhone: "M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z",
@@ -101,29 +101,10 @@ const PurposeBuiltOperations = ({ heading, cards = [], loading }) => {
         </div>
       </div>
 
-      {/* Tap on Phone Modal */}
-      <Modal
-        isOpen={isTapOnPhoneOpen}
+      <SoftPosModal
+        open={isTapOnPhoneOpen}
         onClose={() => setIsTapOnPhoneOpen(false)}
-        title="Tap on Phone"
-        subtitle="Accept contactless card payments directly on this device."
-      >
-        <div className="py-10 text-center">
-           <div className="w-20 h-20 bg-blue-50 text-[#0a4bcc] rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
-              <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-           </div>
-           <h3 className="text-lg font-medium text-slate-800">Ready to accept payment</h3>
-           <p className="text-sm text-slate-500 mt-2">Ask the customer to tap their card or phone here.</p>
-           <button 
-             onClick={() => setIsTapOnPhoneOpen(false)}
-             className="mt-6 px-6 py-2.5 bg-[#0a4bcc] text-white rounded-lg text-sm font-medium hover:bg-[#083da8]"
-           >
-             Start Reading Card
-           </button>
-        </div>
-      </Modal>
+      />
     </>
   );
 };

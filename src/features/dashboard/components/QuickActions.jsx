@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
 import SendInvoiceModal from "../../payments/billing/SendInvoiceModal";
+import SoftPosModal from "../../softpos/SoftPosModal";
 
 const ICONS = {
   tapOnPhone: "M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z",
@@ -124,8 +125,11 @@ const QuickActions = ({ actions = [], loading }) => {
       {activeModal === "sendInvoice" && (
         <SendInvoiceModal open={true} onClose={closeModal} />
       )}
+      {activeModal === "tapOnPhone" && (
+        <SoftPosModal open={true} onClose={closeModal} />
+      )}
 
-      {activeModal && activeModal !== "sendInvoice" && (
+      {activeModal && activeModal !== "sendInvoice" && activeModal !== "tapOnPhone" && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
           onClick={closeModal}

@@ -19,6 +19,8 @@ const RecentTransactions = ({ transactions = [], loading }) => {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All");
   const [active, setActive] = useState(null);
+  const [page, setPage] = useState(1);
+  const pageSize = 4;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -32,6 +34,18 @@ const RecentTransactions = ({ transactions = [], loading }) => {
       return matchesSearch && matchesStatus;
     });
   }, [transactions, search, status]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+
+  // Keep page in range when filters shrink the list
+  const currentPage = Math.min(page, totalPages);
+
+  const paged = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, currentPage]);
+
+  const resetPage = () => setPage(1);
 
   if (loading) {
     return (
@@ -78,10 +92,9 @@ const RecentTransactions = ({ transactions = [], loading }) => {
             </p>
             <h2 className="text-2xl font-normal text-slate-800">Recent transactions</h2>
           </div>
-      
-<Link to="/overview/transactions" className="text-sm text-[#0a4bcc] font-medium hover:underline">
-  View all transactions →
-</Link>
+          <Link to="/overview/transactions" className="text-sm text-[#0a4bcc] font-medium hover:underline">
+            View all transactions →
+          </Link>
         </div>
 
         <div className="flex flex-wrap gap-3 mb-6">
@@ -89,12 +102,12 @@ const RecentTransactions = ({ transactions = [], loading }) => {
             type="text"
             placeholder="Search records"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); resetPage(); }}
             className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#0a4bcc]"
           />
           <select
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => { setStatus(e.target.value); resetPage(); }}
             className="px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-600 focus:outline-none"
           >
             <option value="All">Status: All</option>
@@ -126,14 +139,14 @@ const RecentTransactions = ({ transactions = [], loading }) => {
               </tr>
             </thead>
             <tbody>
-              {filtered.length === 0 ? (
+              {paged.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-6 text-center text-sm text-slate-500">
                     No matching transactions.
                   </td>
                 </tr>
               ) : (
-                filtered.map((tx) => {
+                paged.map((tx) => {
                   const sign = tx.direction === "Credit" ? "+" : "-";
                   const statusClass = STATUS_STYLES[tx.status] || "text-slate-600 bg-slate-100";
                   return (
@@ -151,7 +164,7 @@ const RecentTransactions = ({ transactions = [], loading }) => {
                       </td>
                       <td
                         className="p-3 text-sm text-[#0a4bcc] cursor-pointer hover:underline"
-                        onClick={() => setActive(tx)}                // 👈 changed
+                        onClick={() => setActive(tx)}
                       >
                         View
                       </td>
@@ -167,15 +180,28 @@ const RecentTransactions = ({ transactions = [], loading }) => {
           <p>{filtered.length} matching transaction{filtered.length === 1 ? "" : "s"}</p>
           <div className="flex items-center gap-2">
             <span>Rows</span>
-            <select className="border border-slate-200 rounded px-2 py-1"><option>5</option></select>
-            <button className="px-3 py-1 border border-slate-200 rounded text-slate-400">Previous</button>
-            <span>Page 1 of 1</span>
-            <button className="px-3 py-1 border border-slate-200 rounded text-slate-400">Next</button>
+            <select className="border border-slate-200 rounded px-2 py-1" value={pageSize} disabled>
+              <option>{pageSize}</option>
+            </select>
+            <button
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage <= 1}
+              className="px-3 py-1 border border-slate-200 rounded text-slate-600 disabled:text-slate-300 disabled:cursor-not-allowed hover:bg-slate-50 disabled:hover:bg-transparent"
+            >
+              Previous
+            </button>
+            <span>Page {currentPage} of {totalPages}</span>
+            <button
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage >= totalPages}
+              className="px-3 py-1 border border-slate-200 rounded text-slate-600 disabled:text-slate-300 disabled:cursor-not-allowed hover:bg-slate-50 disabled:hover:bg-transparent"
+            >
+              Next
+            </button>
           </div>
         </div>
       </div>
 
-      {/* 👇 modal */}
       <TransactionDetailModal
         isOpen={!!active}
         onClose={() => setActive(null)}

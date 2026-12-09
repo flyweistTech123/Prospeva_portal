@@ -8,11 +8,17 @@ import { fetchInvoices, fetchInvoiceStats } from "../payments/billing/billingSli
 import { selectInvoices, selectInvoiceStats } from "../payments/billing/billingSelectors";
 import { formatMoney, formatDate, statusBadge } from "../payments//billing/billingFormatters";
 import CreateInvoiceModal from "../payments/billing/CreateInvoiceModal";
+import SendInvoiceModal from "./billing/SendInvoiceModal";
+import InvoiceDetailModal from "./billing/InvoiceDetailModal";
+import BillingSettingsModal from "./billing/BillingSettingsModal";
 const PaymentsBillingView = () => {
   const dispatch = useDispatch();
   const invoices = useSelector(selectInvoices);
   const stats = useSelector(selectInvoiceStats);
   const [createOpen, setCreateOpen] = useState(false);
+  const [sendOpen, setSendOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -52,15 +58,29 @@ const PaymentsBillingView = () => {
             Create, schedule and collect merchant payments with LRD or USD settlement.
           </p>
         </div>
-        <button
-          onClick={() => setCreateOpen(true)}
-          className="flex items-center gap-2 bg-[#0a4bcc] hover:bg-[#083da8] text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shrink-0 shadow-sm"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-          </svg>
-          Create invoice
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setSettingsOpen(true)}
+            className="px-4 py-2.5 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Billing settings
+          </button>
+          <button
+            onClick={() => setSendOpen(true)}
+            className="px-4 py-2.5 border border-[#0a4bcc] rounded-lg text-sm font-medium text-[#0a4bcc] hover:bg-blue-50"
+          >
+            Send invoice
+          </button>
+          <button
+            onClick={() => setCreateOpen(true)}
+            className="flex items-center gap-2 bg-[#0a4bcc] hover:bg-[#083da8] text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shrink-0 shadow-sm"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Create invoice
+          </button>
+        </div>
       </div>
 
       {/* Feature Banner (Static) */}
@@ -123,6 +143,7 @@ const PaymentsBillingView = () => {
               <option value="Open">Open</option>
               <option value="Paid">Paid</option>
               <option value="Overdue">Overdue</option>
+              <option value="Cancelled">Cancelled</option>
             </select>
           </div>
         </div>
@@ -163,6 +184,7 @@ const PaymentsBillingView = () => {
             {docs.map((inv) => (
               <div
                 key={inv._id}
+                onClick={() => setSelectedInvoiceId(inv._id)}
                 className="flex items-center justify-between py-4 hover:bg-slate-50 transition-colors cursor-pointer group px-2 rounded-lg"
               >
                 <div className="flex items-center gap-4">
@@ -257,6 +279,9 @@ const PaymentsBillingView = () => {
         </div>
       )}
       <CreateInvoiceModal open={createOpen} onClose={() => setCreateOpen(false)} />
+      <SendInvoiceModal open={sendOpen} onClose={() => setSendOpen(false)} />
+      <BillingSettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <InvoiceDetailModal invoiceId={selectedInvoiceId} onClose={() => setSelectedInvoiceId(null)} />
     </div>
   );
 };

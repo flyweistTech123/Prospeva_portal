@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
+import SendInvoiceModal from "../../payments/billing/SendInvoiceModal";
 
 const ICONS = {
   tapOnPhone: "M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z",
@@ -120,7 +121,11 @@ const QuickActions = ({ actions = [], loading }) => {
       </div>
 
       {/* ---- MODAL ---- */}
-      {activeModal && (
+      {activeModal === "sendInvoice" && (
+        <SendInvoiceModal open={true} onClose={closeModal} />
+      )}
+
+      {activeModal && activeModal !== "sendInvoice" && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
           onClick={closeModal}
@@ -150,7 +155,6 @@ const QuickActions = ({ actions = [], loading }) => {
             */}
             <div className="text-sm text-slate-600 mb-6">
               {activeModal === "tapOnPhone" && <p>Tap-on-phone flow goes here…</p>}
-              {activeModal === "sendInvoice" && <p>Send-invoice form goes here…</p>}
               {activeModal === "withdrawFunds" && <p>Withdraw-funds form goes here…</p>}
             </div>
 

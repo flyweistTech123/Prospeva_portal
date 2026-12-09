@@ -7,8 +7,9 @@ import Modal from "../../../components/UI/Modal";
 import {
   createInvoice,
   resetCreateInvoiceState,
+  reviewInvoice,
 } from "../billing/billingSlice";
-import { selectCreateInvoiceState } from "../billing/billingSelectors";
+import { selectCreateInvoiceState, selectInvoiceReviewState } from "../billing/billingSelectors";
 
 const initialForm = {
   currency: "LRD",
@@ -21,6 +22,7 @@ const initialForm = {
 const CreateInvoiceModal = ({ open, onClose }) => {
   const dispatch = useDispatch();
   const create = useSelector(selectCreateInvoiceState);
+  const review = useSelector(selectInvoiceReviewState);
   const [form, setForm] = useState(initialForm);
 
   const submitting = create.status === "pending";
@@ -71,6 +73,14 @@ const CreateInvoiceModal = ({ open, onClose }) => {
     form.dueDate &&
     form.reviewedDetails &&
     !submitting;
+
+  const handleReview = () => {
+    dispatch(reviewInvoice({
+      currency: form.currency,
+      amount: Number(form.amount),
+      from: "Organization wallet",
+    }));
+  };
 
   const handleClose = () => {
     if (!submitting) onClose();
@@ -152,6 +162,24 @@ const CreateInvoiceModal = ({ open, onClose }) => {
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#0a4bcc]"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={handleReview}
+            disabled={!form.amount || review.status === "pending"}
+            className="w-full px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            {review.status === "pending" ? "Calculating route…" : "Review payment route"}
+          </button>
+
+          {review.status === "fulfilled" && review.data?.route && (
+            <div className="rounded-lg border border-blue-100 bg-blue-50 p-4 text-xs text-slate-700 space-y-1">
+              <p><span className="font-semibold">Payment rail:</span> {review.data.route.paymentRail}</p>
+              <p><span className="font-semibold">Recipient receives:</span> {review.data.route.recipientReceives} {form.currency}</p>
+              <p><span className="font-semibold">Total payer debit:</span> {review.data.route.totalPayerDebit} {form.currency}</p>
+              <p><span className="font-semibold">Settlement:</span> {review.data.route.settlementEstimate}</p>
+            </div>
+          )}
 
           <label className="flex items-start gap-2 cursor-pointer">
             <input

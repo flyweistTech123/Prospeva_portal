@@ -93,9 +93,11 @@ const LoginForm = () => {
                             </svg>
                         )}
                     </button>
-                    <div className="flex justify-end">
+                    <div className="flex items-center justify-between text-sm">
 
-                        {/* 👇 USE <Link> instead of <a> */}
+                        <Link to="/forgot-password" className="text-slate-500 hover:text-[#0a4bcc]">
+                            Forgot password?
+                        </Link>
                         <Link to="/register" className="text-[#0a4bcc] hover:text-[#083da8] font-medium">
                             New User? Register Here...
                         </Link>
@@ -109,8 +111,6 @@ const LoginForm = () => {
                         <p className="text-xs text-slate-500 mt-1">Your approved organization workspaces will appear automatically after identity verification.</p>
                     </div>
                 </div>
-
-                <p className="text-sm text-slate-500 mt-6 mb-4">Organization registration is not connected yet.</p>
 
                 <div className="bg-[#fef2f2] border border-[#fee2e2] rounded-lg p-4 flex gap-3 items-start">
                     <svg className="w-5 h-5 text-[#dc2626] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>

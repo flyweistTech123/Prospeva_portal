@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 
 // Pages
 import LoginPage from '../pages/Login';
+import ForgotPasswordPage from '../pages/ForgotPassword';
 import DashboardPage from '../pages/Dashboard'; // This is your layout file with Sidebar & TopBar
 import FinancialOperationsView from '../features/financials/FinancialOperationsView';
 import PaymentsBillingView from '../features/payments/PaymentsBillingView';
@@ -39,6 +40,7 @@ const AppRoutes = () => {
             <Routes>
                 {/* Public Routes */}
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 {/* Protected Routes (Requires Login) */}
                 <Route element={<ProtectedRoute />}>

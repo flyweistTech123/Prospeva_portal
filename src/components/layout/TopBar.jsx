@@ -2,7 +2,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { logout, switchWorkspace } from '../../features/auth/authSlice';
+import { fetchCurrentVendor, logout, switchWorkspace } from '../../features/auth/authSlice';
+import {
+  fetchVendorWorkspaces,
+  logoutVendorRequest,
+} from '../../features/auth/authService';
 import {
   fetchNotificationPreferences,
   fetchNotifications,
@@ -12,10 +16,10 @@ import {
 } from '../../features/notifications/notificationsService';
 
 const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
-  const { user, activeWorkspace } = useSelector((state) => state.auth);
+  const { user, activeWorkspace, isAuthenticated, profileStatus } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const location = useLocation(); 
+  const location = useLocation();
 
   const getPageTitle = () => {
     const path = location.pathname;
@@ -24,7 +28,7 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
     if (path === '/payments-billing') return 'Payments & billing';
     if (path === '/paylink') return 'PayLink & QR';
     if (path === '/approvals') return 'Approvals';
-    if (path === '/people') return 'People & accounts'; 
+    if (path === '/people') return 'People & accounts';
     if (path === '/connections') return 'Connections';
     if (path === '/merchant-financing') return 'Merchant financing';
     if (path === '/organization-control') return 'Organization control';
@@ -35,7 +39,7 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
     if (path === '/developer-api') return 'Developer & API';
     if (path === '/support') return 'Support';
     if (path === '/prospeva-ai') return 'ProspevaAI';
-    return 'Overview'; 
+    return 'Overview';
   };
 
   const userName = user?.name || 'Kelvin Fallah';
@@ -43,7 +47,7 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
   const currentRole = activeWorkspace || 'Merchant';
   const initials = userName.split(' ').map((n) => n[0]).join('').toUpperCase().substring(0, 2);
 
-  const [activeDropdown, setActiveDropdown] = useState(null); 
+  const [activeDropdown, setActiveDropdown] = useState(null);
   const topBarRef = useRef(null);
   const [notifications, setNotifications] = useState([]);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
@@ -55,6 +59,17 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
   const [preferencesLoading, setPreferencesLoading] = useState(false);
   const [preferencesSaving, setPreferencesSaving] = useState(false);
   const [preferencesError, setPreferencesError] = useState("");
+  const [workspaces, setWorkspaces] = useState([]);
+  const [workspacesLoading, setWorkspacesLoading] = useState(false);
+  const [workspacesError, setWorkspacesError] = useState("");
+
+  useEffect(() => {
+    if (isAuthenticated && profileStatus === 'idle') {
+      dispatch(fetchCurrentVendor())
+        .unwrap()
+        .catch((error) => toast.error(error.message || "Unable to load your profile."));
+    }
+  }, [dispatch, isAuthenticated, profileStatus]);
 
   const loadNotifications = async () => {
     setNotificationsLoading(true);
@@ -66,6 +81,22 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
     } finally {
       setNotificationsLoading(false);
     }
+  };
+  const getGreeting = () => {
+    const hour = user?.timezone
+      ? Number(
+        new Intl.DateTimeFormat('en-US', {
+          hour: 'numeric',
+          hour12: false,
+          timeZone: user.timezone,
+        }).format(new Date()),
+      )
+      : new Date().getHours();
+
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    if (hour < 21) return 'Good evening';
+    return 'Good night';
   };
 
   const loadNotificationPreferences = async () => {
@@ -79,6 +110,18 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
       setPreferencesError(error.message || "Unable to load delivery preferences.");
     } finally {
       setPreferencesLoading(false);
+    }
+  };
+
+  const loadWorkspaces = async () => {
+    setWorkspacesLoading(true);
+    setWorkspacesError("");
+    try {
+      setWorkspaces(await fetchVendorWorkspaces());
+    } catch (error) {
+      setWorkspacesError(error.message || "Unable to load workspaces.");
+    } finally {
+      setWorkspacesLoading(false);
     }
   };
 
@@ -97,6 +140,9 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
     setActiveDropdown(opening ? name : null);
     if (opening && name === "notifications") {
       void loadNotifications();
+    }
+    if (opening && name === "workspace") {
+      void loadWorkspaces();
     }
   };
 
@@ -152,22 +198,28 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
     }
   };
 
-  const handleLogout = () => {
-    dispatch(logout());
-    toast.success('Logged out successfully');
-    navigate('/login');
+  const handleLogout = async () => {
+    setActiveDropdown(null);
+    try {
+      await logoutVendorRequest();
+      toast.success('Logged out successfully');
+    } catch (error) {
+      toast.error(error.message || 'Could not notify the server, but you have been signed out locally.');
+    } finally {
+      dispatch(logout());
+      navigate('/login');
+    }
+  };
+
+  const handleWorkspaceChange = (workspace) => {
+    dispatch(switchWorkspace(workspace.type));
+    toast.success(`Switched to ${workspace.name} workspace`);
     setActiveDropdown(null);
   };
 
-  const handleWorkspaceChange = (workspaceString) => {
-    const parts = workspaceString.split('-');
-    const role = parts.length > 1 ? parts[1].trim() : workspaceString;
-    dispatch(switchWorkspace(role));
-    toast.success(`Switched to ${role} workspace`);
-    setActiveDropdown(null);
-  };
-
-  const workspaces = ['Stop & Shop - Merchant', 'Unity Bank - Lender', 'Maria Medical Center - Hospital', 'Divine Academy - School', 'Forward Together Susu - Susu Group', 'Prospeva Agent - Sinkor - Prospeva Agent', 'Grace Community Church - Church', 'Fallah Properties - Landlord'];
+  const activeWorkspaceRecord = workspaces.find((workspace) => workspace.type === activeWorkspace);
+  const activeOrganizationName =
+    activeWorkspaceRecord?.name || user?.vendorOps?.organizationName || 'Workspace';
   const unreadNotificationCount = notifications.filter((notification) => !notification.isSent).length;
   const formatNotificationDate = (date) => {
     const parsedDate = new Date(date);
@@ -177,20 +229,20 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
   };
 
   return (
-    <header 
-      ref={topBarRef} 
+    <header
+      ref={topBarRef}
       className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 relative z-50"
     >
       {/* LEFT: Toggle Buttons & Title */}
       <div className="flex items-center gap-2 md:gap-4">
-        
+
         {/* Mobile Hamburger */}
         <button onClick={toggleMobileMenu} className="p-2 -ml-2 text-slate-600 hover:bg-slate-100 rounded-lg md:hidden transition-colors">
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
 
         {/* 👇 Desktop Sidebar Toggle 👇 */}
-        <button 
+        <button
           onClick={toggleSidebar}
           className="hidden md:flex p-2 text-slate-500 hover:bg-slate-100 rounded-lg transition-colors items-center justify-center"
           title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
@@ -201,24 +253,38 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
         </button>
 
         <div>
-          <p className="text-[10px] md:text-xs font-bold text-green-600 uppercase tracking-widest mb-0.5 md:mb-1">Good morning</p>
+          <p className="text-[10px] md:text-xs font-bold text-green-600 uppercase tracking-widest mb-0.5 md:mb-1">
+            {getGreeting()}, {userName.split(' ')[0]}
+          </p>
           <h1 className="text-xl md:text-3xl font-normal text-slate-800">{getPageTitle()}</h1>
         </div>
       </div>
 
       {/* RIGHT: Actions */}
       <div className="flex items-center gap-2 md:gap-3">
-        
+
         {/* Workspace Dropdown */}
         <div className="relative">
           <button onClick={() => toggleDropdown('workspace')} className="flex items-center gap-2 bg-[#0a4bcc] hover:bg-[#083da8] text-white px-3 md:px-4 py-2 rounded-lg text-xs md:text-sm font-medium transition-colors">
-            <span className="max-w-[120px] md:max-w-none truncate">Stop & Shop - {currentRole}</span>
+            <span className="max-w-[120px] md:max-w-none truncate">{activeOrganizationName} - {currentRole}</span>
             <svg className={`w-4 h-4 opacity-70 transition-transform duration-200 ${activeDropdown === 'workspace' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
           </button>
           {activeDropdown === 'workspace' && (
             <div className="absolute right-0 mt-2 w-64 md:w-72 bg-white border border-slate-200 rounded-lg shadow-xl py-1 max-h-[60vh] overflow-y-auto">
-              {workspaces.map((ws, index) => (
-                <button key={index} onClick={() => handleWorkspaceChange(ws)} className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 truncate transition-colors">{ws}</button>
+              {workspacesError && <p role="alert" className="px-4 py-3 text-sm text-red-600">{workspacesError}</p>}
+              {workspacesLoading ? (
+                <p className="px-4 py-3 text-sm text-slate-500">Loading workspaces...</p>
+              ) : workspaces.length === 0 && !workspacesError ? (
+                <p className="px-4 py-3 text-sm text-slate-500">No workspaces available.</p>
+              ) : workspaces.map((workspace) => (
+                <button
+                  key={workspace.code || workspace.type}
+                  onClick={() => handleWorkspaceChange(workspace)}
+                  disabled={!workspace.isActive || !workspace.isVerified}
+                  className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 truncate transition-colors disabled:text-slate-400"
+                >
+                  {workspace.name} - {workspace.type}
+                </button>
               ))}
             </div>
           )}
@@ -342,10 +408,14 @@ const TopBar = ({ toggleMobileMenu, toggleSidebar, isSidebarCollapsed }) => {
             <div className="absolute right-0 mt-2 w-56 md:w-64 bg-white border border-slate-200 rounded-lg shadow-xl py-1">
               <div className="px-4 py-3 border-b border-slate-100 mb-1">
                 <p className="text-sm font-semibold text-slate-800 truncate">{userName}</p><p className="text-xs text-slate-500 truncate">{userEmail}</p>
+                {user?.mobileNumber && <p className="text-xs text-slate-500 truncate mt-1">{user.mobileNumber}</p>}
               </div>
-              <button className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition-colors"><svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>My Profile</button>
-              <button className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition-colors"><svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>Account Settings</button>
-             
+              <button
+                onClick={handleLogout}
+                className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+              >
+                Sign out
+              </button>
             </div>
           )}
         </div>
